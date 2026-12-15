@@ -1,0 +1,8 @@
+---
+// Línea de arco que cruza la pantalla ligada al scroll. Solo en tres cambios de sección.
+const { revela = false } = Astro.props as { revela?: boolean };
+---
+<div class:list={['costura', { 'costura--revela': revela }]} aria-hidden="true">
+  <div class="costura__linea"></div>
+  <div class="costura__luz"></div>
+</div>

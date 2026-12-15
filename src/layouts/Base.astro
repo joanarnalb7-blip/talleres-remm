@@ -1,0 +1,87 @@
+---
+import { ruta } from '../lib/ruta';
+import '../styles/global.css';
+import Cabecera from '../components/Cabecera.astro';
+import Pie from '../components/Pie.astro';
+import { taller } from '../data/taller';
+import { t } from '../data/es';
+
+const { titulo = t.meta.titulo, descripcion = t.meta.descripcion, inicio = false } = Astro.props as {
+  titulo?: string; descripcion?: string; inicio?: boolean;
+};
+const canonical = new URL(Astro.url.pathname, Astro.site ?? taller.sitio).href;
+const og = new URL(ruta('/og.jpg'), Astro.site ?? taller.sitio).href;
+// Demo publicada (GitHub Pages): fuera de buscadores.
+const noindex = import.meta.env.PUBLIC_NOINDEX === "true";
+
+// Datos estructurados: SOLO datos confirmados (nombre, teléfono y horario). Sin nota de Google.
+const dias = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'AutoRepair',
+  name: taller.nombre,
+  telephone: '+34 933 99 55 04',
+  url: new URL(ruta('/'), Astro.site ?? taller.sitio).href,
+  openingHoursSpecification: Object.entries(taller.horario).flatMap(([d, tramos]) =>
+    tramos.map((tr) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: dias[Number(d)], opens: tr.abre, closes: tr.cierra })),
+  ),
+};
+---
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  {noindex && <meta name="robots" content="noindex, nofollow" />}
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{titulo}</title>
+  <meta name="description" content={descripcion} />
+  <link rel="canonical" href={canonical} />
+  <meta name="theme-color" content="#06080C" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="es_ES" />
+  <meta property="og:title" content={titulo} />
+  <meta property="og:description" content={descripcion} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={og} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href={ruta("/favicon.svg")} type="image/svg+xml" />
+  <link rel="preload" href={ruta("/fonts/playfair-display-latin-900-normal.woff2")} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={ruta("/fonts/hanken-grotesk-latin-400-normal.woff2")} as="font" type="font/woff2" crossorigin />
+  <script is:inline>
+    (function (d) {
+      d.classList.add('js');
+      try {
+        if (!sessionStorage.getItem('remm-intro') && !matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('intro-pendiente');
+      } catch (e) {}
+    })(document.documentElement);
+    // View Transitions: sin errores si una transición se cancela (p. ej. al recargar la misma página)
+    (function () {
+      var calma = function (e) {
+        var vt = e.viewTransition;
+        if (!vt) return;
+        [vt.ready, vt.finished, vt.updateCallbackDone].forEach(function (p) { if (p) p.catch(function () {}); });
+      };
+      addEventListener('pagereveal', calma);
+      addEventListener('pageswap', calma);
+    })();
+  </script>
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+</head>
+<body class:list={{ 'pagina-inicio': inicio }}>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <Cabecera inicio={inicio} />
+  <main id="contenido">
+    <slot />
+  </main>
+  <Pie />
+  <script>
+    import '../scripts/interfaz';
+  </script>
+</body>
+</html>
+<style is:global>
+  .saltar { position: fixed; left: 12px; top: -60px; z-index: 100; background: var(--azul); color: var(--blanco); padding: 10px 16px; border-radius: var(--radio); font-weight: 700; text-decoration: none; }
+  .saltar:focus { top: 12px; }
+</style>

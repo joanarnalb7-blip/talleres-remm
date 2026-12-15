@@ -1,0 +1,65 @@
+---
+import Foto from './Foto.astro';
+import Icono from './Icono.astro';
+import { trabajos, t } from '../data/es';
+---
+<section class="trabajos" aria-labelledby="trabajos-titulo">
+  <div class="trabajos__apertura">
+    <Foto nombre="remm-foto-elevador" alt="Mecánico revisando los bajos de un coche subido en un elevador" ancho={1360} alto={907}
+      pendiente="remm-foto-elevador.png (mecánico bajo un coche en el elevador)" clase="trabajos__foto" />
+    <div class="trabajos__cabeza envoltorio">
+      <h2 id="trabajos-titulo" class="titulo">{t.trabajos.titulo}</h2>
+      <p>{t.trabajos.intro}</p>
+    </div>
+  </div>
+
+  <div class="envoltorio trabajos__cuerpo">
+    <ol class="trabajos__lista">
+      {trabajos.map((w, i) => (
+        <li class="trabajos__linea">
+          <a href={`?zona=${w.id}#cita`} data-elegir-zona={w.id}>
+            <span class="trabajos__num cifras" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <span class="trabajos__nombre">{w.nombre}</span>
+            <span class="trabajos__frase">{w.frase}</span>
+            <span class="trabajos__ir" aria-hidden="true"><Icono n="flecha" /></span>
+          </a>
+        </li>
+      ))}
+    </ol>
+    <Foto nombre="remm-foto-bajos" alt="Mecánico trabajando junto a la rueda de un coche" ancho={1000} alto={907}
+      pendiente="remm-foto-bajos.png (mecánico junto a una rueda), recortada por la derecha" clase="trabajos__foto2" sizes="(min-width: 1024px) 34vw, 100vw" />
+  </div>
+</section>
+
+<style>
+  .trabajos { position: relative; padding-bottom: clamp(72px, 10vw, 140px); }
+  .trabajos__apertura { position: relative; min-height: clamp(380px, 62vh, 640px); display: grid; align-items: end; }
+  .trabajos__apertura :global(.trabajos__foto) { position: absolute; inset: 0; border-radius: 0; }
+  .trabajos__apertura :global(.trabajos__foto img) { max-width: 1360px; margin-inline: auto; }
+  .trabajos__apertura :global(.foto--pendiente.trabajos__foto) { position: absolute; inset: 0; border-radius: 0; border-inline: 0; }
+  .trabajos__apertura::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6,8,12,0.55) 0%, rgba(6,8,12,0.1) 35%, rgba(6,8,12,0.85) 80%, var(--noche) 100%); pointer-events: none; }
+  .trabajos__cabeza { position: relative; z-index: 1; padding-bottom: clamp(24px, 4vw, 48px); }
+  .trabajos__cabeza p { color: var(--gris); margin: 0; }
+
+  .trabajos__cuerpo { display: grid; grid-template-columns: 1fr; gap: 32px; margin-top: clamp(16px, 3vw, 40px); }
+  .trabajos__lista { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--acero-2); }
+  .trabajos__linea { border-bottom: 1px solid var(--acero-2); position: relative; }
+  .trabajos__linea::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; transform: scaleX(0); transform-origin: left; transition: transform 520ms var(--curva);
+    background: linear-gradient(90deg, rgba(191,230,255,0.15), var(--arco) 92%, #fff); }
+  .trabajos__linea:hover::after, .trabajos__linea:focus-within::after { transform: scaleX(1); }
+  .trabajos__linea a { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; grid-template-areas: 'num nombre ir' 'num frase ir'; column-gap: 16px; padding: clamp(18px, 2.4vw, 30px) 0; color: var(--blanco); text-decoration: none; align-items: baseline; }
+  .trabajos__num { grid-area: num; color: #5F6D7D; font-size: 0.9rem; }
+  .trabajos__nombre { grid-area: nombre; font-family: var(--serif); font-weight: 900; text-transform: uppercase; line-height: 1; letter-spacing: 0.01em; font-size: clamp(1.45rem, 6.2vw, 3.6rem); transition: transform 420ms var(--curva); }
+  .trabajos__frase { grid-area: frase; color: var(--gris); margin-top: 8px; max-width: 52ch; }
+  .trabajos__ir { grid-area: ir; align-self: center; color: var(--azul-texto); width: 28px; transition: transform 320ms var(--curva); }
+  .trabajos__linea a:hover .trabajos__nombre { transform: translateX(8px); }
+  .trabajos__linea a:hover .trabajos__ir { transform: translateX(6px); }
+  .trabajos__cuerpo :global(.trabajos__foto2) { aspect-ratio: 1000 / 907; max-width: 1000px; }
+
+  @media (min-width: 1024px) {
+    .trabajos__cuerpo { grid-template-columns: minmax(0, 1fr) minmax(280px, 34%); align-items: end; gap: clamp(32px, 4vw, 64px); }
+    .trabajos__linea a { grid-template-columns: 64px minmax(0, 1.1fr) minmax(0, 1fr) auto; font-size: inherit; grid-template-areas: 'num nombre frase ir'; }
+    .trabajos__frase { margin-top: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { .trabajos__linea::after, .trabajos__nombre, .trabajos__ir { transition: none; } }
+</style>

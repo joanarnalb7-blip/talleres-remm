@@ -1,0 +1,18 @@
+---
+import Legal from '../layouts/Legal.astro';
+import { taller, direccionCompleta } from '../data/taller';
+---
+<Legal titulo="Aviso legal">
+  <p>Esta web es de <strong>{taller.razonSocial.texto}</strong>.</p>
+  <ul>
+    <li>CIF: <span class="pendiente">[pendiente]</span></li>
+    <li>Domicilio social: <span class="pendiente">[pendiente de confirmar]</span> (taller: {direccionCompleta})</li>
+    <li>Teléfono: <span class="cifras">{taller.telefono}</span></li>
+    <li>Correo: <span class="pendiente">[pendiente]</span></li>
+    <li>Datos registrales: <span class="pendiente">[pendiente]</span></li>
+  </ul>
+  <h2>Uso de la web</h2>
+  <p>La información de esta web es orientativa. Los diagnósticos y presupuestos se hacen siempre en el taller, con el coche delante.</p>
+  <h2>Propiedad intelectual</h2>
+  <p>Los textos, el diseño y las imágenes de esta web pertenecen a {taller.nombre} o se usan con permiso.</p>
+</Legal>

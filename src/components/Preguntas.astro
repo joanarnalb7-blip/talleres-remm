@@ -1,0 +1,32 @@
+---
+import { faqs, t } from '../data/es';
+---
+<section class="preguntas seccion" aria-labelledby="faq-titulo">
+  <div class="envoltorio preguntas__rejilla">
+    <h2 id="faq-titulo" class="titulo">{t.faq.titulo}</h2>
+    <div class="preguntas__lista">
+      {faqs.map((f) => (
+        <details class="pregunta">
+          <summary><span>{f.p}</span><span class="pregunta__signo" aria-hidden="true"></span></summary>
+          <div class="pregunta__r"><p>{f.r}</p></div>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .preguntas { padding-top: 0; }
+  .preguntas__rejilla { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .preguntas__lista { border-top: 1px solid var(--acero-2); }
+  .pregunta { border-bottom: 1px solid var(--acero-2); }
+  .pregunta summary { list-style: none; display: flex; justify-content: space-between; gap: 24px; align-items: center; min-height: 64px; padding: 16px 0; cursor: pointer; font-weight: 700; font-size: 1.1rem; }
+  .pregunta summary::-webkit-details-marker { display: none; }
+  .pregunta summary:hover { color: var(--azul-texto); }
+  .pregunta__signo { position: relative; width: 16px; height: 16px; flex: none; }
+  .pregunta__signo::before, .pregunta__signo::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1.5px; background: currentColor; transition: transform 260ms var(--curva); }
+  .pregunta__signo::after { transform: rotate(90deg); }
+  .pregunta[open] .pregunta__signo::after { transform: rotate(0deg); }
+  .pregunta__r p { color: var(--gris); margin: 0 0 20px; }
+  @media (min-width: 1024px) { .preguntas__rejilla { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
+</style>

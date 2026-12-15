@@ -1,0 +1,20 @@
+---
+import { ruta } from '../lib/ruta';
+import Base from './Base.astro';
+const { titulo } = Astro.props as { titulo: string };
+---
+<Base titulo={`${titulo} · Talleres Remm`} descripcion={`${titulo} de Talleres Remm, taller mecánico en Badalona.`}>
+  <article class="legal envoltorio">
+    <h1 class="titulo">{titulo}</h1>
+    <div class="legal__cuerpo"><slot /></div>
+    <p><a href={ruta("/")}>← Volver al inicio</a></p>
+  </article>
+</Base>
+<style>
+  .legal { padding-block: calc(var(--cabecera) + 64px) 96px; }
+  .legal h1 { font-size: clamp(2.4rem, 6vw, 4.4rem); }
+  .legal__cuerpo { max-width: 68ch; color: var(--gris); }
+  .legal__cuerpo :global(h2) { font-size: 1.6rem; color: var(--blanco); margin-top: 2em; }
+  .legal__cuerpo :global(strong) { color: var(--blanco); }
+  .legal__cuerpo :global(.pendiente) { color: var(--aviso); font-weight: 700; }
+</style>

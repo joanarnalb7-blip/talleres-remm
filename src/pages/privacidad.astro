@@ -1,0 +1,18 @@
+---
+import Legal from '../layouts/Legal.astro';
+import { taller } from '../data/taller';
+---
+<Legal titulo="Privacidad">
+  <h2>Quién trata tus datos</h2>
+  <p>{taller.razonSocial.texto}, CIF <span class="pendiente">[pendiente]</span>, domicilio <span class="pendiente">[pendiente]</span>. Contacto: <span class="cifras">{taller.telefono}</span>.</p>
+  <h2>Qué datos y para qué</h2>
+  <p>Cuando pides cita nos das tu nombre, tu móvil, la matrícula y, si quieres, la marca y el modelo del coche y una descripción del problema. Los usamos solo para gestionar tu cita y llamarte para confirmarla.</p>
+  <h2>Base legal</h2>
+  <p>Tu consentimiento al enviar el formulario y la gestión de la cita que nos pides.</p>
+  <h2>Con quién se comparten</h2>
+  <p>Las citas se gestionan con Onnex, el programa de gestión del taller, que actúa como encargado del tratamiento. No vendemos ni cedemos tus datos.</p>
+  <h2>Cuánto tiempo</h2>
+  <p><span class="pendiente">[Pendiente: plazo de conservación que defina el taller]</span></p>
+  <h2>Tus derechos</h2>
+  <p>Puedes pedir acceso, rectificación, supresión, oposición, limitación y portabilidad llamando al <span class="cifras">{taller.telefono}</span> o escribiendo a <span class="pendiente">[correo pendiente]</span>. También puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).</p>
+</Legal>

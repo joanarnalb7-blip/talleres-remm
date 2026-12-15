@@ -1,0 +1,254 @@
+---
+import { ruta } from '../lib/ruta';
+import Coche from './Coche.astro';
+import Icono from './Icono.astro';
+import { zonas, trabajos, t } from '../data/es';
+import { taller } from '../data/taller';
+const demo = import.meta.env.PUBLIC_ONNEX_DEMO === 'true';
+const todas = [...zonas.map((z) => ({ id: z.id, nombre: z.nombre, opciones: z.opciones })), ...trabajos.map((w) => ({ id: w.id, nombre: w.nombre, opciones: [...w.opciones] }))];
+---
+<section class="cita seccion" id="cita" aria-labelledby="cita-titulo" data-cita>
+  <div class="envoltorio">
+    <header class="cita__cabeza">
+      <h2 id="cita-titulo" class="titulo">{t.cita.titulo}</h2>
+      <p class="apoyo">{t.cita.intro}</p>
+      {demo && <p class="cita__demo" data-demo>Modo demo</p>}
+    </header>
+
+    <noscript>
+      <p class="cita__sinjs">Para pedir cita desde la web necesitas JavaScript. También puedes llamarnos al <a class="cifras" href={taller.telefonoHref}>{taller.telefono}</a>.</p>
+    </noscript>
+
+    <div class="cita__marco">
+      <form class="cita__form" novalidate data-form>
+        <!-- Progreso: un cordón de soldadura que avanza -->
+        <div class="cita__progreso" aria-hidden="true">
+          <svg viewBox="0 0 400 12" preserveAspectRatio="none">
+            <path class="cordon-base" d="M2 6H398" />
+            <path class="cordon-hecho" d="M2 6H398" data-cordon-hecho pathLength="1" />
+          </svg>
+          <ol class="cita__pasos">
+            {t.cita.pasos.map((p, i) => <li data-paso-ind={i}><span class="cifras">{i + 1}</span>{p}</li>)}
+          </ol>
+        </div>
+        <p class="sr" aria-live="polite" data-anuncio></p>
+
+        <div class="cita__vista" data-vista>
+          <!-- 1. Zona o trabajo -->
+          <fieldset class="paso" data-paso="0">
+            <legend class="paso__titulo titulo" tabindex="-1">¿Dónde está el problema?</legend>
+            <p class="apoyo paso__ayuda">Toca la zona del coche o elige de la lista.</p>
+            <div class="paso__coche">
+              <Coche id="cita-coche" conElevador={false} clase="coche--pulsable is-rayos" />
+            </div>
+            <div class="opciones opciones--botones" role="radiogroup" aria-label="Zona o trabajo" data-campo="zona">
+              {todas.map((z) => (
+                <label class="opcion"><input type="radio" name="zona" value={z.id} /><span>{z.nombre}</span></label>
+              ))}
+              <label class="opcion"><input type="radio" name="zona" value="otro" /><span>Otra cosa</span></label>
+            </div>
+            <p class="error" id="err-zona" data-error="zona" hidden></p>
+          </fieldset>
+
+          <!-- 2. Síntomas -->
+          <fieldset class="paso" data-paso="1" hidden>
+            <legend class="paso__titulo titulo" tabindex="-1">¿Qué notas?</legend>
+            <p class="apoyo paso__ayuda">Marca lo que te pase. {t.cita.aviso}</p>
+            {todas.map((z) => (
+              <div class="opciones" data-sintomas={z.id} hidden>
+                {z.opciones.map((o) => <label class="opcion opcion--check"><input type="checkbox" name="sintomas" value={o} /><span>{o}</span></label>)}
+              </div>
+            ))}
+            <div class="opciones" data-sintomas="otro" hidden>
+              {['Testigo rojo en el cuadro', 'Humo', 'Se calienta (temperatura alta)', 'Ruido raro', 'Otra cosa'].map((o) => <label class="opcion opcion--check"><input type="checkbox" name="sintomas" value={o} /><span>{o}</span></label>)}
+            </div>
+            <div class="alerta" role="alert" data-urgente hidden>
+              <Icono n="aviso" />
+              <div>
+                <p><strong>{t.cita.urgente}</strong></p>
+                <a class="boton" href={taller.telefonoHref}><Icono n="tel" />Llamar al <span class="cifras">{taller.telefono}</span></a>
+              </div>
+            </div>
+            <label class="campo">
+              <span class="campo__etiqueta">Cuéntanos más <span class="apoyo">(opcional)</span></span>
+              <textarea name="descripcion" rows="3" maxlength="600"></textarea>
+            </label>
+            <fieldset class="subgrupo" data-campo="conducible">
+              <legend class="campo__etiqueta">¿Puedes traerlo conduciendo?</legend>
+              <div class="opciones opciones--fila">
+                <label class="opcion"><input type="radio" name="conducible" value="si" aria-describedby="err-conducible" /><span>Sí</span></label>
+                <label class="opcion"><input type="radio" name="conducible" value="no" aria-describedby="err-conducible" /><span>No</span></label>
+                <label class="opcion"><input type="radio" name="conducible" value="no-se" aria-describedby="err-conducible" /><span>No lo sé</span></label>
+              </div>
+              <p class="error" id="err-conducible" data-error="conducible" hidden></p>
+            </fieldset>
+          </fieldset>
+
+          <!-- 3. Día y franja -->
+          <fieldset class="paso" data-paso="2" hidden>
+            <legend class="paso__titulo titulo" tabindex="-1">¿Qué día te va bien?</legend>
+            <p class="apoyo paso__ayuda">Es tu preferencia. Te llamamos para confirmarla.</p>
+            <div class="opciones opciones--dias" role="radiogroup" aria-label="Día" data-dias data-campo="fecha"></div>
+            <p class="error" id="err-fecha" data-error="fecha" hidden></p>
+            <fieldset class="subgrupo" data-campo="franja">
+              <legend class="campo__etiqueta">Franja</legend>
+              <div class="opciones opciones--fila" data-franjas></div>
+              <p class="error" id="err-franja" data-error="franja" hidden></p>
+            </fieldset>
+          </fieldset>
+
+          <!-- 4. Datos -->
+          <fieldset class="paso" data-paso="3" hidden>
+            <legend class="paso__titulo titulo" tabindex="-1">Tus datos</legend>
+            <div class="campos">
+              <label class="campo">
+                <span class="campo__etiqueta">Nombre</span>
+                <input name="nombre" type="text" autocomplete="name" required aria-describedby="err-nombre" />
+                <span class="error" id="err-nombre" data-error="nombre" hidden></span>
+              </label>
+              <label class="campo">
+                <span class="campo__etiqueta">Móvil</span>
+                <input name="movil" type="tel" inputmode="tel" autocomplete="tel" required aria-describedby="err-movil" placeholder="600 000 000" />
+                <span class="error" id="err-movil" data-error="movil" hidden></span>
+              </label>
+              <label class="campo">
+                <span class="campo__etiqueta">Matrícula</span>
+                <input name="matricula" type="text" autocapitalize="characters" autocomplete="off" required aria-describedby="err-matricula ayuda-matricula" placeholder="1234 BCD" />
+                <span class="campo__ayuda" id="ayuda-matricula">Sirven la actual (1234 BCD) y las antiguas (B 1234 AB).</span>
+                <span class="error" id="err-matricula" data-error="matricula" hidden></span>
+              </label>
+              <label class="campo">
+                <span class="campo__etiqueta">Marca <span class="apoyo">(opcional)</span></span>
+                <input name="marca" type="text" autocomplete="off" />
+              </label>
+              <label class="campo">
+                <span class="campo__etiqueta">Modelo <span class="apoyo">(opcional)</span></span>
+                <input name="modelo" type="text" autocomplete="off" />
+              </label>
+            </div>
+            <label class="opcion opcion--check opcion--legal">
+              <input type="checkbox" name="privacidad" aria-describedby="err-privacidad" />
+              <span>He leído la <a href={ruta("/privacidad/")} target="_blank" rel="noopener">política de privacidad</a> y acepto que Talleres Remm use estos datos para gestionar mi cita.</span>
+            </label>
+            <p class="error" id="err-privacidad" data-error="privacidad" hidden></p>
+            <div class="alerta alerta--fallo" role="alert" data-fallo hidden>
+              <Icono n="aviso" />
+              <div>
+                <p>{t.cita.fallo}</p>
+                <a class="boton boton--linea" href={taller.telefonoHref}><Icono n="tel" />Llamar al <span class="cifras">{taller.telefono}</span></a>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- 5. Confirmación -->
+          <div class="paso paso--ok" data-paso="4" hidden>
+            <p class="paso__titulo titulo" tabindex="-1">{t.cita.ok}</p>
+            <p class="apoyo" data-ref></p>
+            <p>Si te corre prisa, llámanos al <a class="cifras" href={taller.telefonoHref}>{taller.telefono}</a>.</p>
+          </div>
+        </div>
+
+        <div class="cita__nav" data-nav>
+          <button type="button" class="boton boton--linea" data-atras hidden>Atrás</button>
+          <button type="submit" class="boton" data-siguiente>Siguiente<Icono n="flecha" /></button>
+        </div>
+      </form>
+
+      <aside class="cita__resumen" aria-label="Resumen de tu cita" data-resumen>
+        <p class="cita__resumen-t">Tu cita</p>
+        <dl>
+          <dt>Zona</dt><dd data-r="zona">—</dd>
+          <dt>Síntomas</dt><dd data-r="sintomas">—</dd>
+          <dt>Día</dt><dd data-r="fecha">—</dd>
+          <dt>Datos</dt><dd data-r="datos">—</dd>
+        </dl>
+        <p class="cita__resumen-nota">Sin precios ni diagnósticos a distancia: lo confirmamos al ver el coche.</p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { iniciarCita } from '../scripts/cita';
+  iniciarCita();
+</script>
+
+<style>
+  .cita { background: var(--noche); }
+  .cita__cabeza { display: grid; gap: 4px; margin-bottom: clamp(28px, 4vw, 48px); position: relative; }
+  .cita__cabeza p { margin: 0; }
+  .cita__demo { position: absolute; right: 0; top: 0; font-size: 0.8rem; color: var(--gris); border: 1px solid var(--acero-2); padding: 2px 8px; border-radius: var(--radio); }
+  .cita__sinjs { padding: 20px; border: 1px solid var(--acero-2); }
+  .cita__marco { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
+  .cita__form { background: var(--acero); border: 1px solid var(--acero-2); border-radius: var(--radio); padding: clamp(20px, 3.5vw, 44px); min-width: 0; }
+  .cita__progreso svg { width: 100%; height: 12px; display: block; overflow: visible; }
+  .cordon-base { stroke: var(--acero-2); stroke-width: 2; fill: none; }
+  .cordon-hecho { fill: none; stroke: var(--azul-texto); stroke-width: 3; stroke-dasharray: 1 1; stroke-dashoffset: 1; stroke-linecap: round; transition: stroke-dashoffset 480ms var(--curva), stroke 300ms; filter: drop-shadow(0 0 3px rgba(191,230,255,0.6)); }
+  .cita__pasos { list-style: none; margin: 10px 0 28px; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; font-size: 0.88rem; color: var(--gris); }
+  .cita__pasos li { display: flex; gap: 6px; align-items: baseline; }
+  .cita__pasos .cifras { color: #5F6D7D; }
+  .cita__pasos li.is-hecho, .cita__pasos li.is-actual { color: var(--blanco); }
+  .cita__pasos li.is-actual .cifras { color: var(--azul-texto); }
+
+  .cita__vista { position: relative; }
+  .paso { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .paso__titulo { font-size: clamp(1.7rem, 3.4vw, 2.6rem); margin: 0 0 0.3em; padding: 0; outline: none; }
+  .paso__ayuda { margin-bottom: 1.2em; }
+  .paso__coche { max-width: 560px; margin: 0 0 16px; }
+  .paso__coche :global(.coche) { width: 100%; }
+
+  .opciones { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+  .opciones--dias { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+  .opcion { position: relative; display: inline-flex; }
+  .opcion input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .opcion span { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 14px; border: 1px solid var(--acero-2); border-radius: var(--radio); background: var(--noche); color: var(--blanco); transition: border-color 200ms var(--curva), background-color 200ms var(--curva); cursor: pointer; line-height: 1.3; }
+  .opcion:hover span { border-color: var(--azul-texto); }
+  .opcion input:checked + span { background: var(--azul); border-color: var(--azul); color: var(--blanco); }
+  .opcion input:focus-visible + span { outline: 2px solid var(--arco); outline-offset: 2px; }
+  .opcion--check span { padding-left: 40px; position: relative; }
+  .opcion--check span::before { content: ''; position: absolute; left: 13px; top: 50%; width: 16px; height: 16px; translate: 0 -50%; border: 1px solid var(--gris); border-radius: 2px; background: var(--noche); }
+  .opcion--check input:checked + span::before { background: var(--blanco); border-color: var(--blanco); box-shadow: inset 0 0 0 3px var(--azul); }
+  .opcion--legal { margin-top: 8px; }
+  .opcion--legal span { border: 0; background: none; padding-top: 4px; padding-bottom: 4px; align-items: flex-start; }
+  .opcion--legal span::before { top: 14px; translate: 0 0; }
+  .opcion--legal input:checked + span { background: none; }
+  .opcion--legal a { position: relative; z-index: 1; }
+  .opciones--fila .opcion span { min-width: 88px; justify-content: center; }
+  .opcion--dia span { flex-direction: column; align-items: flex-start; justify-content: center; width: 100%; text-transform: capitalize; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  .subgrupo { border: 0; padding: 0; margin: 16px 0 0; }
+  .campos { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 16px; align-items: start; }
+  .campo { display: grid; gap: 6px; margin-bottom: 12px; align-content: start; }
+  .campo__etiqueta { font-weight: 700; padding: 0; margin-bottom: 2px; display: block; }
+  .campo__ayuda { color: var(--gris); font-size: 0.9rem; }
+  .campo input, .campo textarea { width: 100%; min-height: 48px; padding: 10px 14px; background: var(--noche); border: 1px solid #2C3A4A; border-radius: var(--radio); color: var(--blanco); font-size: 1rem; transition: border-color 200ms; }
+  .campo input:hover, .campo textarea:hover { border-color: #3B4A5C; }
+  .campo input:focus, .campo textarea:focus { outline: 2px solid var(--arco); outline-offset: 1px; border-color: var(--azul-texto); }
+  .campo input[aria-invalid='true'] { border-color: var(--aviso); }
+  .campo input::placeholder { color: #5F6D7D; }
+  .error { color: var(--aviso); font-size: 0.95rem; font-weight: 500; margin: 4px 0 0; }
+  .alerta { display: flex; gap: 14px; padding: 16px; border: 1px solid var(--aviso); border-radius: var(--radio); background: rgba(255, 90, 79, 0.07); margin: 8px 0 20px; }
+  .alerta > :global(svg) { width: 26px; height: 26px; flex: none; color: var(--aviso); }
+  .alerta p { margin: 0 0 12px; }
+  .alerta--fallo { border-color: #4A5868; background: rgba(28,37,48,0.5); }
+  .alerta--fallo > :global(svg) { color: var(--gris); }
+  .paso--ok .paso__titulo { max-width: 18ch; }
+
+  .cita__nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--acero-2); }
+  .cita__nav [data-siguiente] { margin-left: auto; }
+  .cita__nav[hidden] { display: none; }
+
+  .cita__resumen { display: none; }
+  .cita__resumen dl { margin: 0; display: grid; grid-template-columns: 88px 1fr; gap: 12px 12px; }
+  .cita__resumen dt { color: var(--gris); font-size: 0.92rem; }
+  .cita__resumen dd { margin: 0; overflow-wrap: anywhere; }
+  .cita__resumen-t { font-family: var(--serif); font-weight: 900; text-transform: uppercase; font-size: 1.5rem; line-height: 1; margin-bottom: 20px; }
+  .cita__resumen-nota { color: var(--gris); font-size: 0.9rem; margin: 24px 0 0; padding-top: 16px; border-top: 1px solid var(--acero-2); }
+
+  @media (min-width: 720px) { .campos { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1024px) {
+    .cita__marco { grid-template-columns: minmax(0, 1fr) 300px; }
+    .cita__resumen { display: block; position: sticky; top: calc(var(--cabecera) + 24px); padding: 28px; border: 1px solid var(--acero-2); border-radius: var(--radio); }
+  }
+  @media (max-width: 520px) { .cita__pasos { font-size: 0.78rem; } .cita__demo { position: static; justify-self: start; margin-top: 8px !important; } }
+</style>

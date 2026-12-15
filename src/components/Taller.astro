@@ -1,0 +1,42 @@
+---
+import Foto from './Foto.astro';
+import { taller } from '../data/taller';
+import { t } from '../data/es';
+const s = taller.servicios;
+---
+<section class="taller seccion" id="taller" aria-labelledby="taller-titulo">
+  <div class="envoltorio taller__rejilla">
+    <div class="taller__texto">
+      <h2 id="taller-titulo" class="titulo">{t.taller.titulo}</h2>
+      <p class="taller__entrada">Talleres Remm es una cooperativa de Badalona. Un taller de barrio, en la avenida de Sant Salvador.</p>
+      <p>Cuando nos traes el coche, te explicamos lo que vemos y lo que hay que hacer, con palabras normales. No tocamos nada que no hayas aprobado.</p>
+      <hr class="cordon" />
+      <ul class="taller__datos">
+        {s.sillaDeRuedas && <li>Acceso para silla de ruedas</li>}
+        {s.aseo && <li>Aseo</li>}
+        {(s.pagoTarjeta || s.pagoMovil) && <li>Pago con tarjeta y con el móvil</li>}
+        <li>Abierto los sábados por la mañana</li>
+      </ul>
+    </div>
+    <div class="taller__fotos">
+      <Foto nombre="taller-fachada" alt="Fachada de Talleres Remm" ancho={1600} alto={1067} pendiente="Fachada del taller (foto real)" clase="taller__f1" />
+      <Foto nombre="taller-interior" alt="Interior de Talleres Remm" ancho={1200} alto={1200} pendiente="Interior del taller (foto real)" clase="taller__f2" />
+      <Foto nombre="taller-equipo" alt="El equipo de Talleres Remm" ancho={1200} alto={1200} pendiente="El equipo (foto real)" clase="taller__f3" />
+    </div>
+  </div>
+</section>
+
+<style>
+  .taller__rejilla { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(32px, 5vw, 72px); }
+  .taller__entrada { font-size: clamp(1.15rem, 0.8vw + 1rem, 1.4rem); line-height: 1.45; color: var(--blanco); }
+  .taller__texto p { color: var(--gris); }
+  .taller__texto .taller__entrada { color: var(--blanco); }
+  .taller__texto .cordon { margin: 28px 0; }
+  .taller__datos { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  .taller__datos li { padding-left: 26px; position: relative; }
+  .taller__datos li::before { content: ''; position: absolute; left: 0; top: 0.75em; width: 14px; height: 1px; background: var(--azul-texto); }
+  .taller__fotos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .taller__fotos :global(.taller__f1) { grid-column: 1 / -1; aspect-ratio: 3 / 2; min-height: 0; }
+  .taller__fotos :global(.taller__f2), .taller__fotos :global(.taller__f3) { aspect-ratio: 1; min-height: 0; }
+  @media (min-width: 1024px) { .taller__rejilla { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; } }
+</style>

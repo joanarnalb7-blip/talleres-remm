@@ -1,0 +1,50 @@
+---
+import { ruta } from '../lib/ruta';
+import Logo from './Logo.astro';
+import { taller, direccionCompleta } from '../data/taller';
+---
+<footer class="pie">
+  <div class="pie__mosaico" aria-hidden="true">
+    <img src={ruta("/mosaico/pie.svg")} alt="" width="1600" height="260" loading="lazy" decoding="async" />
+    <div class="pie__logo"><Logo /></div>
+  </div>
+  <div class="envoltorio pie__rejilla">
+    <div>
+      <p class="pie__t">Contacto</p>
+      <p><a class="cifras" href={taller.telefonoHref}>{taller.telefono}</a><br />{direccionCompleta}</p>
+    </div>
+    <div>
+      <p class="pie__t">Horario</p>
+      <p class="cifras">L–V 9:00–14:00 · 15:00–19:30<br />S 10:00–14:00 · D cerrado</p>
+    </div>
+    <nav aria-label="Legal">
+      <p class="pie__t">Legal</p>
+      <ul>
+        <li><a href={ruta("/aviso-legal/")}>Aviso legal</a></li>
+        <li><a href={ruta("/privacidad/")}>Privacidad</a></li>
+        <li><a href={ruta("/cookies/")}>Cookies</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="envoltorio pie__final">
+    <p>© {new Date().getFullYear()} {taller.nombre}</p>
+    <p>Citas conectadas con Onnex</p>
+  </div>
+</footer>
+
+<style>
+  .pie { background: var(--noche); border-top: 1px solid var(--acero-2); }
+  .pie__mosaico { position: relative; height: clamp(120px, 18vw, 220px); overflow: hidden; display: grid; place-items: center; }
+  .pie__mosaico img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); }
+  .pie__logo { position: relative; width: min(60vw, 420px); color: var(--blanco); filter: drop-shadow(0 2px 0 #C9DCEB) drop-shadow(0 -2px 0 #C9DCEB) drop-shadow(2px 0 0 #C9DCEB) drop-shadow(-2px 0 0 #C9DCEB); }
+  .pie__logo :global(svg) { width: 100%; height: auto; }
+  .pie__rejilla { display: grid; gap: 28px; padding-block: 48px 32px; }
+  .pie__t { color: var(--gris); font-size: 0.9rem; margin-bottom: 8px; }
+  .pie a { color: var(--blanco); }
+  .pie a:hover { color: var(--azul-texto); }
+  .pie ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 2px; }
+  .pie ul a { display: inline-flex; min-height: 44px; align-items: center; }
+  .pie__final { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-block: 20px 32px; border-top: 1px solid var(--acero-2); color: var(--gris); font-size: 0.9rem; }
+  .pie__final p { margin: 0; }
+  @media (min-width: 768px) { .pie__rejilla { grid-template-columns: 1.3fr 1fr 1fr; } }
+</style>

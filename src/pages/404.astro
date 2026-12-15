@@ -1,0 +1,11 @@
+---
+import { ruta } from '../lib/ruta';
+import Base from '../layouts/Base.astro';
+---
+<Base titulo="Página no encontrada · Talleres Remm">
+  <section class="envoltorio" style="padding-block: calc(var(--cabecera) + 80px) 120px;">
+    <h1 class="titulo" style="font-size: clamp(2.4rem, 7vw, 5rem);">Esta página no existe</h1>
+    <p class="apoyo">Puede que el enlace esté mal. Vuelve al inicio o llámanos.</p>
+    <a class="boton" href={ruta("/")}>Ir al inicio</a>
+  </section>
+</Base>

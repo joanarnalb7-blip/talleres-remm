@@ -1,0 +1,26 @@
+{
+  "name": "talleres-remm",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev --host 127.0.0.1 --port 4330",
+    "build": "astro check && astro build",
+    "preview": "astro preview --host 127.0.0.1 --port 4331",
+    "fotos": "node scripts/fotos.mjs",
+    "fuentes": "node scripts/fuentes.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "astro": "^7.5.1",
+    "gsap": "^3.15.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@fontsource/hanken-grotesk": "^5.2.0",
+    "@fontsource/playfair-display": "^5.2.0",
+    "opentype.js": "^1.3.4",
+    "sharp": "^0.34.0",
+    "typescript": "^6.0.3"
+  }
+}

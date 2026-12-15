@@ -1,0 +1,57 @@
+---
+import { ruta } from '../lib/ruta';
+import Icono from './Icono.astro';
+import { taller, comoLlegar, mapaEmbed } from '../data/taller';
+import { t } from '../data/es';
+const dias = [
+  { d: 'Lunes a viernes', h: ['9:00–14:00', '15:00–19:30'] },
+  { d: 'Sábado', h: ['10:00–14:00'] },
+  { d: 'Domingo', h: ['Cerrado'] },
+];
+---
+<section class="donde" id="donde" aria-labelledby="donde-titulo">
+  <img class="donde__mosaico" src={ruta("/mosaico/donde.svg")} alt="" width="1600" height="1000" loading="lazy" decoding="async" />
+  <div class="envoltorio donde__rejilla">
+    <div class="donde__dir">
+      <h2 id="donde-titulo" class="donde__eti">{t.donde.titulo}</h2>
+      <p class="donde__calle titulo">{taller.direccion.calle}</p>
+      <p class="donde__ciudad">{taller.direccion.cp} {taller.direccion.ciudad}</p>
+      <a class="boton" href={comoLlegar} target="_blank" rel="noopener"><Icono n="mapa" />Cómo llegar</a>
+    </div>
+    <div class="donde__ficha" data-sin-halo>
+      <p class="donde__ficha-t">Horario</p>
+      <dl class="donde__horario cifras">
+        {dias.map((x) => (<><dt>{x.d}</dt><dd>{x.h.map((h, i) => <span class="donde__tramo">{i > 0 && <span class="sr"> y </span>}{h}</span>)}</dd></>))}
+      </dl>
+      <p class="donde__ficha-t">Teléfono</p>
+      <a class="donde__tel cifras" href={taller.telefonoHref}><Icono n="tel" />{taller.telefono}</a>
+      <div class="donde__mapa" data-mapa>
+        <button type="button" class="boton boton--linea" data-cargar-mapa={mapaEmbed}>Ver el mapa</button>
+        <p class="apoyo">El mapa es de Google y se carga solo si lo pides.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .donde { position: relative; overflow: hidden; isolation: isolate; padding-block: clamp(80px, 12vw, 180px); background: var(--mosaico); }
+  .donde__mosaico { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; }
+  .donde::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(10, 28, 56, 0.55), rgba(10, 28, 56, 0.1) 70%); pointer-events: none; }
+  .donde__rejilla { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; align-items: end; }
+  .donde__eti { font-family: var(--sans); font-weight: 700; text-transform: none; font-size: 1.1rem; letter-spacing: 0; margin: 0 0 12px; color: var(--blanco); }
+  .donde__calle { font-size: clamp(2.6rem, 8.4vw, 7.6rem); margin: 0 0 0.15em; text-shadow: 0 2px 30px rgba(6, 8, 12, 0.45); max-width: 12ch; }
+  .donde__ciudad { font-weight: 700; font-size: clamp(1.2rem, 2vw, 1.6rem); margin-bottom: 28px; }
+  .donde__ficha { background: var(--noche); border-radius: var(--radio); padding: clamp(22px, 3vw, 36px); }
+  .donde__ficha-t { color: var(--gris); margin: 0 0 8px; font-size: 0.95rem; }
+  .donde__horario { display: grid; grid-template-columns: auto 1fr; gap: 6px 20px; margin: 0 0 24px; }
+  .donde__horario dt { font-weight: 500; }
+  .donde__horario dd { margin: 0; text-align: right; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 14px; }
+  .donde__tramo { white-space: nowrap; }
+  .donde__tel { display: inline-flex; align-items: center; gap: 10px; color: var(--blanco); text-decoration: none; font-size: clamp(1.6rem, 3vw, 2.1rem); min-height: 48px; margin-bottom: 24px; }
+  .donde__tel :global(svg) { width: 24px; height: 24px; color: var(--azul-texto); }
+  .donde__tel:hover { color: var(--azul-texto); }
+  .donde__mapa { border-top: 1px solid var(--acero-2); padding-top: 20px; }
+  .donde__mapa p { font-size: 0.9rem; margin: 10px 0 0; }
+  .donde__mapa :global(iframe) { width: 100%; height: 280px; border: 0; border-radius: var(--radio); display: block; }
+  @media (min-width: 1024px) { .donde__rejilla { grid-template-columns: minmax(0, 7fr) minmax(320px, 4fr); } }
+</style>

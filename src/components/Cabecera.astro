@@ -1,0 +1,74 @@
+---
+import { ruta } from '../lib/ruta';
+import Logo from './Logo.astro';
+import Icono from './Icono.astro';
+import { taller } from '../data/taller';
+import { t } from '../data/es';
+const { inicio = false } = Astro.props as { inicio?: boolean };
+const base = inicio ? "" : ruta("/");
+---
+<header class="cabecera" data-cabecera>
+  <div class="cabecera__fila">
+    <a class="cabecera__logo" href={ruta("/")} aria-label="Talleres Remm, inicio">
+      <Logo />
+    </a>
+    <nav class="cabecera__nav" aria-label="Principal" id="menu-principal">
+      <a href={`${base}#servicios`}>{t.nav.servicios}</a>
+      <a href={`${base}#taller`}>{t.nav.taller}</a>
+      <a href={`${base}#opiniones`}>{t.nav.opiniones}</a>
+      <a href={`${base}#donde`}>{t.nav.contacto}</a>
+    </nav>
+    <a class="cabecera__tel cifras" href={taller.telefonoHref}><Icono n="tel" />{taller.telefono}</a>
+    <a class="boton cabecera__cita" href={`${base}#cita`} data-chispas>{t.nav.cita}</a>
+    <button class="cabecera__menu" type="button" aria-expanded="false" aria-controls="menu-principal" data-menu>
+      <span class="cabecera__menu-abrir"><Icono n="menu" /></span><span class="cabecera__menu-cerrar"><Icono n="cerrar" /></span>
+      <span class="sr">{t.nav.menu}</span>
+    </button>
+  </div>
+</header>
+<div class="barra-movil" role="navigation" aria-label="Acciones rápidas">
+  <a class="boton boton--linea" href={taller.telefonoHref}><Icono n="tel" />{t.nav.llamar}</a>
+  <a class="boton" href={`${base}#cita`}><Icono n="cita" />{t.nav.cita}</a>
+</div>
+
+<style>
+  .cabecera { position: fixed; inset: 0 0 auto; z-index: 50; height: var(--cabecera); transition: background-color 300ms var(--curva), border-color 300ms var(--curva), transform 300ms var(--curva); border-bottom: 1px solid transparent; }
+  .cabecera.is-solida { background: rgba(6, 8, 12, 0.94); border-bottom-color: var(--acero-2); }
+  .cabecera__fila { height: 100%; width: min(100% - 2 * var(--pad), var(--ancho)); margin-inline: auto; display: flex; align-items: center; gap: clamp(14px, 2.2vw, 32px); }
+  .cabecera__logo { color: var(--blanco); display: block; width: 112px; padding: 10px 0; view-transition-name: remm; }
+  .cabecera__logo :global(svg) { width: 100%; height: auto; }
+  .cabecera__nav { display: flex; gap: clamp(14px, 2vw, 30px); margin-left: auto; }
+  .cabecera__nav a { color: var(--blanco); text-decoration: none; font-weight: 500; font-size: 0.98rem; padding: 12px 2px; position: relative; }
+  .cabecera__nav a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 6px; height: 1px; background: var(--arco); transform: scaleX(0); transform-origin: left; transition: transform 260ms var(--curva); }
+  .cabecera__nav a:hover::after, .cabecera__nav a:focus-visible::after { transform: scaleX(1); }
+  .cabecera__tel { display: inline-flex; align-items: center; gap: 8px; color: var(--blanco); text-decoration: none; padding: 12px 0; white-space: nowrap; }
+  .cabecera__tel :global(svg) { width: 18px; height: 18px; color: var(--azul-texto); }
+  .cabecera__cita { min-height: 44px; padding: 0.55em 1.1em; }
+  .cabecera__menu { display: none; }
+
+  .barra-movil { display: none; }
+
+  @media (max-width: 1060px) {
+    .cabecera__tel { display: none; }
+  }
+  @media (max-width: 860px) {
+    .cabecera__nav { position: fixed; inset: var(--cabecera) 0 auto; flex-direction: column; gap: 0; margin: 0; padding: 8px var(--pad) 24px; background: var(--noche); border-bottom: 1px solid var(--acero-2); transform: translateY(-8px); opacity: 0; visibility: hidden; transition: opacity 220ms var(--curva), transform 220ms var(--curva), visibility 0s 220ms; }
+    .cabecera__nav a { font-size: 1.15rem; padding: 14px 0; border-bottom: 1px solid var(--acero-2); }
+    .cabecera__nav a::after { display: none; }
+    .cabecera.is-abierta { background: var(--noche); }
+    .cabecera.is-abierta .cabecera__nav { opacity: 1; transform: none; visibility: visible; transition-delay: 0s; }
+    .cabecera__cita { display: none; }
+    .cabecera__menu { display: inline-grid; place-items: center; margin-left: auto; width: 48px; height: 48px; background: transparent; border: 1px solid var(--acero-2); border-radius: var(--radio); cursor: pointer; }
+    .cabecera__menu :global(svg) { width: 22px; height: 22px; }
+    .cabecera__menu-cerrar { display: none; }
+    .cabecera.is-abierta .cabecera__menu-abrir { display: none; }
+    .cabecera.is-abierta .cabecera__menu-cerrar { display: block; }
+    .cabecera__menu > span:not(.sr) { line-height: 0; }
+    .barra-movil { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; position: fixed; z-index: 49; inset: auto 0 0; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: rgba(6, 8, 12, 0.96); border-top: 1px solid var(--acero-2); }
+    .barra-movil .boton { min-height: 50px; }
+    :global(body) { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+  }
+  @media (max-width: 860px) and (min-width: 0px) { .cabecera__nav:not(:has(a)) { display: none; } }
+  html:not(.js) .cabecera__menu { display: none; }
+  @media (max-width: 860px) { html:not(.js) .cabecera__nav { position: static; opacity: 1; visibility: visible; transform: none; display: none; } }
+</style>

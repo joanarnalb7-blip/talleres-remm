@@ -1,0 +1,174 @@
+---
+import { mosaico } from '../lib/mosaico';
+import { tonoPieza } from '../lib/color';
+import { letras, viewBox, grietas, caja } from '../lib/remm';
+import { taller } from '../data/taller';
+import { t } from '../data/es';
+import Icono from './Icono.astro';
+
+const W = 1600, H = 1000;
+const { piezas, juntas, verts } = mosaico({ w: W, h: H, seed: 1985, min: 30, max: 150 });
+const todasJuntas = juntas.map((j) => j.d).join('');
+// HTML ligero: sin atributos de ámbito en cada pieza; las juntas sueltas de la entrada las crea el JS
+const piezasHtml = piezas.map((p) => `<path d="${p.d}" fill="${tonoPieza(p.tono)}" data-v="${p.v.join(',')}"/>`).join('');
+const juntasDatos = juntas.map((j) => `${j.a},${j.b}`).join(';');
+---
+<section class="hero" id="inicio" data-hero aria-labelledby="hero-h1">
+  <svg class="hero__mosaico" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" data-mosaico data-verts={JSON.stringify(verts)}>
+    <defs>
+      <radialGradient id="g-luz">
+        <stop offset="0" stop-color="#fff" />
+        <stop offset="0.45" stop-color="#fff" stop-opacity="0.55" />
+        <stop offset="1" stop-color="#fff" stop-opacity="0" />
+      </radialGradient>
+      <radialGradient id="g-onda">
+        <stop offset="0.62" stop-color="#fff" stop-opacity="0" />
+        <stop offset="0.86" stop-color="#fff" stop-opacity="1" />
+        <stop offset="1" stop-color="#fff" stop-opacity="0" />
+      </radialGradient>
+      <mask id="m-luz" maskUnits="userSpaceOnUse" x="0" y="0" width={W} height={H}>
+        <circle data-luz-mask cx="-999" cy="-999" r="230" fill="url(#g-luz)" />
+      </mask>
+      <mask id="m-onda" maskUnits="userSpaceOnUse" x="0" y="0" width={W} height={H}>
+        <circle data-onda-mask cx="-999" cy="-999" r="0" fill="url(#g-onda)" />
+      </mask>
+    </defs>
+    <defs><path id="juntas-todas" d={todasJuntas} /></defs>
+    <g class="hero__juntas" data-juntas data-aristas={juntasDatos}>
+      <use href="#juntas-todas" data-juntas-base />
+    </g>
+    <use class="hero__juntas-luz" href="#juntas-todas" mask="url(#m-luz)" />
+    <use class="hero__juntas-onda" href="#juntas-todas" mask="url(#m-onda)" data-onda />
+    <g class="hero__piezas" data-piezas set:html={piezasHtml} />
+  </svg>
+  <svg class="hero__esmalte" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" data-esmalte>
+    <defs>
+      <filter id="esmalte" x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.011 0.016" numOctaves="2" seed="11" result="n" />
+        <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.75  0 0 0 0 0.88  0 0 0 0 1  0 0 0 1.6 -0.62" />
+      </filter>
+    </defs>
+    <rect x="0" y="0" width={W} height={H} filter="url(#esmalte)" />
+  </svg>
+  <div class="hero__velo" aria-hidden="true"></div>
+  <canvas class="hero__lienzo" data-lienzo aria-hidden="true"></canvas>
+
+  <div class="hero__contenido">
+    <h1 id="hero-h1" class="sr">{t.hero.h1}</h1>
+    <svg class="hero__remm" viewBox={viewBox} aria-hidden="true" focusable="false" data-remm>
+      <defs>
+        <filter id="bisel" filterUnits="userSpaceOnUse" x={caja.x} y={caja.y} width={caja.w} height={caja.h} color-interpolation-filters="sRGB">
+          <feGaussianBlur in="SourceAlpha" stdDeviation="12" result="alto" />
+          <feDiffuseLighting in="alto" surfaceScale="5" diffuseConstant="1.28" lighting-color="#ffffff" result="sombra">
+            <feDistantLight azimuth="235" elevation="52" />
+          </feDiffuseLighting>
+          <feBlend in="SourceGraphic" in2="sombra" mode="multiply" result="mate" />
+          <feComposite in="mate" in2="SourceAlpha" operator="in" result="base" />
+          <feSpecularLighting in="alto" surfaceScale="7" specularConstant="1.1" specularExponent="26" lighting-color="#BFE6FF" result="brillo">
+            <fePointLight data-luz-letras x="1800" y="-1400" z="700" />
+          </feSpecularLighting>
+          <feComposite in="brillo" in2="SourceAlpha" operator="in" result="brillo2" />
+          <feComposite in="base" in2="brillo2" operator="arithmetic" k1="0" k2="1" k3="0.8" k4="0" />
+        </filter>
+        <clipPath id="clip-letras">
+          {letras.map((l) => <path d={l.d} transform={`translate(${l.x} 0)`} clip-rule="evenodd" />)}
+        </clipPath>
+      </defs>
+      <!-- Junta que rodea cada letra (las letras están incrustadas en el mosaico) -->
+      <g class="remm__lecho">
+        {letras.map((l) => <path d={l.d} transform={`translate(${l.x} 0)`} data-lecho={l.id} />)}
+      </g>
+      <g class="remm__letras" filter="url(#bisel)">
+        {letras.map((l) => <path class="remm__letra" d={l.d} transform={`translate(${l.x} 0)`} fill-rule="evenodd" data-letra={l.id} />)}
+      </g>
+      <g class="remm__grietas" clip-path="url(#clip-letras)">
+        {grietas.map((d) => <path d={d} />)}
+      </g>
+      <g class="remm__trazas">
+        {letras.map((l) => <path d={l.d} transform={`translate(${l.x} 0)`} pathLength="1" data-traza={l.id} />)}
+      </g>
+      <g class="remm__filos" aria-hidden="true">
+        {letras.map((l) => <path d={l.d} transform={`translate(${l.x} 0)`} data-filo={l.id} />)}
+      </g>
+    </svg>
+
+    <div class="hero__texto" data-hero-texto>
+      <p class="hero__titulo titulo">{t.hero.titulo}</p>
+      <p class="hero__apoyo">{t.hero.apoyo}</p>
+      <div class="hero__acciones">
+        <a class="boton" href="#cita" data-chispas><Icono n="cita" />{t.nav.cita}</a>
+        <a class="boton boton--linea" href={taller.telefonoHref}><Icono n="tel" />{t.nav.llamar} <span class="cifras">{taller.telefono}</span></a>
+      </div>
+      <p class="hero__estado" data-estado>
+        <span class="hero__punto" aria-hidden="true"></span>
+        <span data-estado-texto>L–V 9:00–14:00 y 15:00–19:30 · S 10:00–14:00</span>
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { estadoAhora } from '../lib/horario';
+  const el = document.querySelector<HTMLElement>('[data-estado]');
+  const pinta = () => {
+    if (!el) return;
+    const e = estadoAhora();
+    el.dataset.abierto = String(e.abierto);
+    el.querySelector('[data-estado-texto]')!.textContent = e.texto;
+  };
+  pinta();
+  setInterval(pinta, 60000);
+  // Efectos después del contenido
+  const cargar = () => import('../scripts/hero-fx').then((m) => m.iniciarHero());
+  if ('requestIdleCallback' in window) (window as any).requestIdleCallback(cargar, { timeout: 400 }); else setTimeout(cargar, 60);
+</script>
+
+<style>
+  .hero { position: relative; min-height: max(640px, 100svh); display: grid; align-items: center; overflow: hidden; isolation: isolate; background: var(--noche); }
+  .hero__mosaico { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0;
+    -webkit-mask-image: radial-gradient(ellipse 72% 64% at 50% 42%, #000 40%, rgba(0,0,0,0.55) 66%, transparent 96%);
+            mask-image: radial-gradient(ellipse 72% 64% at 50% 42%, #000 40%, rgba(0,0,0,0.55) 66%, transparent 96%); }
+  .hero__juntas :global(path), .hero__juntas use { fill: none; stroke: var(--junta); stroke-opacity: 0.5; stroke-width: 5; stroke-linecap: round; }
+  .hero__esmalte { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; opacity: 0.16; mix-blend-mode: screen; pointer-events: none;
+    -webkit-mask-image: radial-gradient(ellipse 72% 64% at 50% 42%, #000 40%, rgba(0,0,0,0.55) 66%, transparent 96%);
+            mask-image: radial-gradient(ellipse 72% 64% at 50% 42%, #000 40%, rgba(0,0,0,0.55) 66%, transparent 96%); }
+  :global(.intro-pendiente) .hero__esmalte { opacity: 0; }
+  .hero__juntas-luz { fill: none; stroke: var(--azul-texto); stroke-width: 7; stroke-linecap: round; }
+  .hero__juntas-onda { fill: none; stroke: var(--arco); stroke-width: 9; stroke-linecap: round; opacity: 0; }
+  .hero__velo { position: absolute; inset: auto 0 0; height: 58%; z-index: 1; pointer-events: none;
+    background: linear-gradient(180deg, rgba(6,8,12,0) 0%, rgba(6,8,12,0.78) 45%, var(--noche) 92%); }
+  .hero__lienzo { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; mix-blend-mode: screen; }
+
+  .hero__contenido { position: relative; z-index: 2; width: 100%; padding: calc(var(--cabecera) + 4vh) 0 8vh; }
+  .hero__remm { width: min(95vw, 1500px); height: auto; margin: 0 auto; overflow: visible; }
+  .remm__lecho path { fill: none; stroke: var(--junta); stroke-opacity: 0.8; stroke-width: 22; stroke-linejoin: round; }
+  .remm__letra { fill: var(--blanco); }
+  .remm__grietas path { fill: none; stroke: #9DB6CC; stroke-width: 3.2; stroke-opacity: 0.75; }
+  .remm__trazas path { fill: none; stroke: var(--arco); stroke-width: 9; stroke-linejoin: round; opacity: 0; }
+  .remm__filos path { fill: none; stroke: transparent; stroke-width: 40; pointer-events: none; }
+
+  .hero__texto { width: min(100% - 2 * var(--pad), var(--ancho)); margin: clamp(28px, 5vh, 56px) auto 0; }
+  .hero__titulo { font-size: clamp(2rem, 5.2vw, 4.6rem); margin: 0 0 0.35em; max-width: 14ch; }
+  .hero__apoyo { color: var(--gris); font-size: clamp(1.05rem, 0.5vw + 0.95rem, 1.25rem); margin: 0 0 1.6em; max-width: 44ch; }
+  .hero__acciones { display: flex; flex-wrap: wrap; gap: 12px; }
+  .hero__estado { margin: 1.4em 0 0; display: inline-flex; align-items: center; gap: 10px; color: var(--gris); font-weight: 700; font-variant-numeric: tabular-nums; font-size: 0.98rem; }
+  .hero__punto { width: 9px; height: 9px; border-radius: 50%; background: var(--gris); flex: none; }
+  .hero__estado[data-abierto='true'] { color: var(--blanco); }
+  .hero__estado[data-abierto='true'] .hero__punto { background: var(--azul-texto); box-shadow: 0 0 0 4px rgba(107,164,255,0.18); }
+
+  /* Entrada pendiente: se oculta hasta que el JS arranca. Red de seguridad si el JS falla. */
+  :global(.intro-pendiente) .hero__piezas, :global(.intro-pendiente) .hero__juntas, :global(.intro-pendiente) .remm__letras,
+  :global(.intro-pendiente) .remm__lecho, :global(.intro-pendiente) .remm__grietas, :global(.intro-pendiente) .hero__texto {
+    opacity: 0; animation: red-seguridad 0.5s 2.8s forwards;
+  }
+  @keyframes red-seguridad { to { opacity: 1; } }
+
+  @media (max-width: 860px) {
+    .hero { min-height: max(600px, 92svh); align-items: start; }
+    .hero__contenido { padding-top: calc(var(--cabecera) + 12vh); }
+    .hero__mosaico, .hero__esmalte { -webkit-mask-image: radial-gradient(ellipse 95% 48% at 50% 30%, #000 35%, rgba(0,0,0,0.5) 65%, transparent 96%);
+                             mask-image: radial-gradient(ellipse 95% 48% at 50% 30%, #000 35%, rgba(0,0,0,0.5) 65%, transparent 96%); }
+    .hero__velo { height: 62%; }
+    .hero__acciones .boton { flex: 1 1 100%; }
+  }
+</style>

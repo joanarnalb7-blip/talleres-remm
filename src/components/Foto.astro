@@ -1,0 +1,26 @@
+---
+import { ruta } from '../lib/ruta';
+/**
+ * Foto de ambiente. Si existen /img/{nombre}.avif y .webp (generados con `npm run fotos`),
+ * se muestra la foto; si no, un espacio rotulado como pendiente.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+const { nombre, alt, ancho, alto, pendiente, clase = '', sizes = '100vw' } = Astro.props as {
+  nombre: string; alt: string; ancho: number; alto: number; pendiente: string; clase?: string; sizes?: string;
+};
+const dir = path.join(process.cwd(), 'public', 'img');
+const hay = fs.existsSync(path.join(dir, `${nombre}.webp`)) && fs.existsSync(path.join(dir, `${nombre}.avif`));
+---
+{hay ? (
+  <figure class:list={['foto', clase]}>
+    <picture>
+      <source type="image/avif" srcset={ruta(`/img/${nombre}.avif`)} sizes={sizes} />
+      <img src={ruta(`/img/${nombre}.webp`)} alt={alt} width={ancho} height={alto} loading="lazy" decoding="async" />
+    </picture>
+  </figure>
+) : (
+  <div class:list={['foto--pendiente', clase]} role="img" aria-label={`Foto pendiente: ${pendiente}`}>
+    <p><strong>Foto pendiente</strong>{pendiente}</p>
+  </div>
+)}

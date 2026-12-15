@@ -1,0 +1,103 @@
+---
+import Coche from './Coche.astro';
+import Icono from './Icono.astro';
+import { zonas, t } from '../data/es';
+---
+<section class="elevador" id="servicios" aria-labelledby="elevador-titulo" data-elevador>
+  <div class="elevador__marco" data-marco>
+    <header class="elevador__cabeza envoltorio">
+      <h2 id="elevador-titulo" class="titulo">{t.elevador.titulo}</h2>
+      <p class="apoyo">{t.elevador.intro}</p>
+    </header>
+
+    <div class="elevador__escena envoltorio">
+      <nav class="elevador__indice" aria-label={t.elevador.indice} data-indice>
+        <ol>
+          {zonas.map((z, i) => (
+            <li><button type="button" data-ir={z.id}><span class="cifras">{String(i + 1).padStart(2, '0')}</span>{z.nombre}</button></li>
+          ))}
+        </ol>
+      </nav>
+
+      <figure class="elevador__figura" data-figura>
+        <Coche clase="coche--elevado is-rayos" />
+      </figure>
+
+      <div class="elevador__zonas" data-zonas>
+        {zonas.map((z, i) => (
+          <article class="elevador__zona" id={`zona-${z.id}`} data-zona-texto={z.id} data-grupo={z.grupo}>
+            <p class="elevador__num cifras" aria-hidden="true">{String(i + 1).padStart(2, '0')} / {String(zonas.length).padStart(2, '0')}</p>
+            <h3 class="titulo">{z.nombre}</h3>
+            <p>{z.frase}</p>
+            <p class="elevador__sint-titulo">Lo que sueles notar:</p>
+            <ul class="elevador__sintomas">
+              {z.sintomas.map((s) => <li>{s}</li>)}
+            </ul>
+            <a class="elevador__enlace" href={`?zona=${z.id}#cita`} data-elegir-zona={z.id}>{t.elevador.enlace}<Icono n="flecha" /></a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const cargar = () => import('../scripts/elevador').then((m) => m.iniciarElevador());
+  const el = document.querySelector('[data-elevador]');
+  if (el) {
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); cargar(); } }, { rootMargin: '600px 0px' });
+    io.observe(el);
+  }
+</script>
+
+<style>
+  .elevador { position: relative; background: var(--noche); }
+  .elevador__marco { padding-block: clamp(72px, 10vw, 140px) clamp(48px, 6vw, 96px); }
+  .elevador__cabeza { margin-bottom: clamp(24px, 4vw, 48px); }
+  .elevador__cabeza p { margin: 0; max-width: 52ch; }
+  .elevador__escena { display: grid; grid-template-columns: 1fr; gap: 24px; }
+  .elevador__indice { display: none; }
+  .elevador__figura { margin: 0; position: sticky; top: var(--cabecera); z-index: 2; background: var(--noche); padding: 8px 0 4px; }
+  .elevador__figura::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 28px; background: linear-gradient(180deg, var(--noche), rgba(6,8,12,0)); pointer-events: none; }
+  .elevador__figura :global(.coche) { max-height: 40vh; width: auto; max-width: 100%; margin-inline: auto; }
+  .elevador__zonas { display: grid; gap: 0; }
+  .elevador__zona { padding: 28px 0 32px; border-top: 1px solid var(--acero-2); scroll-margin-top: 50vh; }
+  .elevador__zona h3 { font-size: clamp(1.9rem, 4vw, 2.8rem); margin-bottom: 0.35em; }
+  .elevador__zona p { margin-bottom: 0.8em; }
+  .elevador__num { color: var(--gris); font-size: 0.9rem; margin-bottom: 10px !important; }
+  .elevador__sint-titulo { color: var(--gris); margin-bottom: 0.3em !important; }
+  .elevador__sintomas { margin: 0 0 1.2em; padding: 0; list-style: none; }
+  .elevador__sintomas li { position: relative; padding-left: 22px; margin-bottom: 4px; }
+  .elevador__sintomas li::before { content: ''; position: absolute; left: 0; top: 0.8em; width: 12px; height: 1px; background: var(--azul-texto); }
+  .elevador__enlace { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 700; color: var(--azul-texto); text-decoration: none; border-bottom: 1px solid currentColor; }
+  .elevador__enlace :global(svg) { width: 18px; height: 18px; transition: transform 220ms var(--curva); }
+  .elevador__enlace:hover :global(svg) { transform: translateX(4px); }
+
+  /* ===== Escritorio con JS: escena fijada con avance ligado al scroll ===== */
+  :global(.elevador--fijo) .elevador__marco { height: 100vh; height: 100svh; padding: calc(var(--cabecera) + 2vh) 0 3vh; display: grid; grid-template-rows: auto 1fr; overflow: hidden; }
+  :global(.elevador--fijo) .elevador__cabeza { margin-bottom: 0; display: flex; align-items: end; justify-content: space-between; gap: 32px; }
+  :global(.elevador--fijo) .elevador__cabeza h2 { font-size: clamp(2rem, 3.6vw, 3.4rem); margin: 0; }
+  :global(.elevador--fijo) .elevador__cabeza p { text-align: right; max-width: 40ch; }
+  :global(.elevador--fijo) .elevador__escena { grid-template-columns: 170px minmax(0, 1fr) minmax(300px, 380px); align-items: center; gap: clamp(16px, 2.5vw, 40px); min-height: 0; }
+  :global(.elevador--fijo) .elevador__indice { display: block; }
+  :global(.elevador--fijo) .elevador__figura { position: relative; top: 0; background: none; padding: 0; }
+  :global(.elevador--fijo) .elevador__figura::after { display: none; }
+  :global(.elevador--fijo) .elevador__figura { height: 100%; display: grid; place-items: center; min-height: 0; }
+  :global(.elevador--fijo) .elevador__figura :global(.coche) { max-height: 100%; height: 100%; width: 100%; }
+  :global(.elevador--fijo) .elevador__zonas { position: relative; height: 340px; }
+  :global(.elevador--fijo) .elevador__zona { position: absolute; inset: 0 0 auto; border-top: 0; padding: 0; opacity: 0; visibility: hidden; transform: translateY(16px); transition: opacity 320ms var(--curva), transform 320ms var(--curva), visibility 0s 320ms; }
+  :global(.elevador--fijo) .elevador__zona.is-activa { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+  :global(.elevador--fijo .elevador__figura .elevador__transicion) { display: block; }
+
+  .elevador__indice ol { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--acero-2); }
+  .elevador__indice button { display: flex; align-items: baseline; gap: 12px; width: 100%; min-height: 44px; padding: 8px 0 8px 16px; background: none; border: 0; color: var(--gris); cursor: pointer; text-align: left; font-weight: 500; position: relative; transition: color 200ms var(--curva); }
+  .elevador__indice button .cifras { font-size: 0.8rem; color: #5F6D7D; }
+  .elevador__indice button::before { content: ''; position: absolute; left: -1px; top: 10px; bottom: 10px; width: 2px; background: var(--arco); transform: scaleY(0); transition: transform 260ms var(--curva); }
+  .elevador__indice button:hover { color: var(--blanco); }
+  .elevador__indice button[aria-current='true'] { color: var(--blanco); }
+  .elevador__indice button[aria-current='true']::before { transform: scaleY(1); }
+
+  @media (max-width: 1023px) {
+    .elevador__figura :global(.coche) { max-height: 34vh; }
+  }
+</style>

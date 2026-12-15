@@ -1,0 +1,226 @@
+---
+/**
+ * Coche compacto genérico (sin marca), vista lateral, mirando a la derecha.
+ * Escala: 100 unidades = 1 m. Largo 4,10 m · alto 1,45 m · batalla 2,54 m · rueda Ø 0,62 m.
+ * Suelo en y = 600. Grupos con nombre para el elevador y la cita.
+ */
+const { conElevador = true, id = 'coche', clase = '' } = Astro.props as { conElevador?: boolean; id?: string; clase?: string };
+const rueda = (cx: number, cy: number) => ({ cx, cy });
+const tras = rueda(365, 569), del = rueda(619, 569);
+const radios = (cx: number, cy: number) =>
+  Array.from({ length: 5 }, (_, i) => {
+    const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
+    const a1 = a - 0.2, a2 = a + 0.2;
+    const r0 = 6, r1 = 18;
+    return `M${(cx + Math.cos(a1) * r0).toFixed(1)} ${(cy + Math.sin(a1) * r0).toFixed(1)}L${(cx + Math.cos(a - 0.12) * r1).toFixed(1)} ${(cy + Math.sin(a - 0.12) * r1).toFixed(1)}M${(cx + Math.cos(a2) * r0).toFixed(1)} ${(cy + Math.sin(a2) * r0).toFixed(1)}L${(cx + Math.cos(a + 0.12) * r1).toFixed(1)} ${(cy + Math.sin(a + 0.12) * r1).toFixed(1)}`;
+  }).join('');
+const muelle = (x0: number, y0: number, x1: number, y1: number, n = 7, a = 7) => {
+  let d = `M${x0} ${y0}`;
+  for (let i = 1; i <= n * 2; i++) {
+    const k = i / (n * 2);
+    const x = x0 + (x1 - x0) * k + (i % 2 ? a : -a);
+    const y = y0 + (y1 - y0) * k;
+    d += `L${x.toFixed(1)} ${y.toFixed(1)}`;
+  }
+  return d + `L${x1} ${y1}`;
+};
+import { letras } from '../lib/remm';
+const escala = 548 / 3620;
+const fragmentos = Array.from({ length: 16 }, (_, i) => {
+  const x = 226 + (i % 8) * 70 + ((i * 37) % 23);
+  const y = i < 8 ? 44 + ((i * 13) % 9) : 168 + ((i * 7) % 10);
+  const s = 9 + ((i * 29) % 11);
+  return { d: `M${x} ${y}l${s} ${-s * 0.3}l${s * 0.5} ${s * 0.9}l${-s * 0.8} ${s * 0.6}z`, dx: (x - 500) * 0.35, dy: (i < 8 ? -1 : 1) * (30 + ((i * 17) % 30)) };
+});
+const g = (n: string) => `${id}-${n}`;
+// Ids con nombre en el coche principal; prefijados en las copias (cita)
+const ig = (n: string) => (id === 'coche' ? n : `${id}-${n}`);
+---
+<svg class:list={["coche", clase]} viewBox={conElevador ? "185 150 630 470" : "286 440 432 172"} role="img" aria-labelledby={g('t')} data-coche>
+  <title id={g('t')}>Coche en un elevador del taller, con sus zonas: motor, frenos, suspensión, escape, aire acondicionado y neumáticos.</title>
+  <defs>
+    <linearGradient id={g('chapa')} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#121924" />
+      <stop offset="0.55" stop-color="#101722" />
+      <stop offset="1" stop-color="#1A3560" />
+    </linearGradient>
+    <linearGradient id={g('filo')} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2A3644" />
+      <stop offset="0.7" stop-color="#3B5A86" />
+      <stop offset="1" stop-color="#6BA4FF" />
+    </linearGradient>
+    <linearGradient id={g('cristal')} x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0B1018" />
+      <stop offset="1" stop-color="#17263A" />
+    </linearGradient>
+    <radialGradient id={g('suelo')} cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#1463FF" stop-opacity="0.55" />
+      <stop offset="0.5" stop-color="#1463FF" stop-opacity="0.12" />
+      <stop offset="1" stop-color="#1463FF" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id={g('escan')} x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#BFE6FF" stop-opacity="0" />
+      <stop offset="0.8" stop-color="#BFE6FF" stop-opacity="0.35" />
+      <stop offset="1" stop-color="#ffffff" stop-opacity="1" />
+    </linearGradient>
+  </defs>
+
+  <!-- Suelo del taller y luz azul desde abajo -->
+  <ellipse class="coche__resplandor" cx="500" cy="600" rx="330" ry="46" fill={`url(#${g('suelo')})`} data-resplandor />
+  <path class="coche__suelo" d="M130 600H870" />
+
+  {conElevador && (
+    <g class="elevador__transicion" data-transicion aria-hidden="true">
+      {fragmentos.map((f) => <path class="transicion__pieza" d={f.d} data-dx={f.dx} data-dy={f.dy} />)}
+      <g data-letras-trans transform={`translate(226 58) scale(${escala})`}>
+        {letras.map((l) => <path d={l.d} transform={`translate(${l.x + 15} 0)`} fill-rule="evenodd" />)}
+      </g>
+    </g>
+  )}
+  {conElevador && (
+    <g id={ig('columnas')} class="elevador__columnas" data-grupo="columnas">
+      <rect x="226" y="176" width="34" height="424" rx="2" />
+      <rect x="740" y="176" width="34" height="424" rx="2" />
+      <path class="elevador__detalle" d="M243 196V590M757 196V590M226 600h34M740 600h34" />
+      <rect class="elevador__base" x="212" y="594" width="62" height="6" />
+      <rect class="elevador__base" x="726" y="594" width="62" height="6" />
+      <rect class="elevador__travesano" x="226" y="164" width="548" height="16" rx="2" data-travesano />
+    </g>
+  )}
+
+  <g class="coche__cuerpo" data-cuerpo>
+    {conElevador && (
+      <g id={ig('brazos')} class="elevador__brazos" data-grupo="brazos">
+        <g data-brazo-izq><rect x="256" y="584" width="146" height="9" rx="1.5" /><rect class="elevador__taco" x="392" y="578" width="18" height="7" /><rect class="elevador__carro" x="252" y="572" width="16" height="30" rx="2" /></g>
+        <g data-brazo-der><rect x="598" y="584" width="146" height="9" rx="1.5" /><rect class="elevador__taco" x="590" y="578" width="18" height="7" /><rect class="elevador__carro" x="732" y="572" width="16" height="30" rx="2" /></g>
+      </g>
+    )}
+
+    <!-- Interior técnico: visible en radiografía -->
+    <g class="coche__interior" data-interior>
+      <g id={ig('motor')} class="zona" data-zona="motor">
+        <path d="M606 521 L684 526 C690 527 693 531 693 537 L693 560 C693 565 689 568 684 568 L640 569 C630 569 622 566 616 560 L606 548 Z" />
+        <path d="M612 532 H688 M626 521 V528 M642 522 V529 M658 523 V530 M674 524 V531" />
+        <circle cx="684" cy="556" r="7" /><circle cx="684" cy="556" r="2.5" />
+        <path d="M612 548 C600 548 596 540 600 530" />
+      </g>
+      <g id={ig('clima')} class="zona" data-zona="clima">
+        <rect x="699" y="528" width="6" height="36" rx="1" />
+        <circle cx="662" cy="561" r="6.5" />
+        <path d="M668 559 C690 556 696 548 699 540 M656 557 C640 540 618 520 600 514" />
+        <rect x="584" y="508" width="18" height="16" rx="2" />
+      </g>
+      <g id={ig('escape')} class="zona" data-zona="escape">
+        <path d="M628 566 C622 580 610 588 590 588 L420 588 C400 588 392 586 382 586" />
+        <rect x="560" y="583" width="28" height="10" rx="4" />
+        <rect x="326" y="580" width="56" height="13" rx="5" />
+        <path d="M326 586 H300" />
+      </g>
+      <g id={ig('suspension')} class="zona" data-zona="suspension">
+        <path d={muelle(611, 514, 617, 552)} />
+        <path d="M614 512 V560 M372 520 V560" />
+        <path d={muelle(370, 522, 366, 556, 6, 6)} />
+        <path d="M600 572 L640 574 M346 574 L386 572" />
+      </g>
+    </g>
+
+    <!-- Carrocería -->
+    <g id={ig('carroceria')} class="coche__carroceria" data-carroceria>
+      <path class="carroceria__chapa" fill={`url(#${g('chapa')})`} stroke={`url(#${g('filo')})`}
+        d="M310 581 C302 580 298 574 298 566 L298 534 C298 518 300 505 304 496 L318 470 C324 462 334 458 348 457 C400 453 470 452 512 454 C530 455 541 459 552 466 L606 505 C640 510 672 515 693 521 C704 524 708 531 708 541 L708 562 C708 572 702 579 694 580 L655 581 A37 37 0 0 0 583 581 L401 582 A37 37 0 0 0 329 581 Z" />
+      <path class="carroceria__cristal" fill={`url(#${g('cristal')})`} d="M329 500 L339 475 C343 468 349 466 358 465 C410 462 470 461 508 462 C520 463 528 466 536 472 L584 503 L330 503 Z" />
+      <path class="carroceria__linea" d="M392 464 L397 503 M462 464 L470 503 M470 503 L471 578 M398 503 L401 574 M585 503 L590 556 M300 532 C420 528 560 528 704 532 M328 503 H588" />
+      <path class="carroceria__linea" d="M436 515 h16 M552 515 h16" />
+      <path class="carroceria__detalle" d="M584 501 L599 497 L601 507 L588 509 Z" />
+      <path class="carroceria__faro" d="M688 521 C699 523 705 528 707 534 L689 533 Z" />
+      <path class="carroceria__piloto" d="M299 498 L310 490 L309 516 L299 516 Z" />
+    </g>
+
+    <!-- Ruedas: cuelgan unos píxeles al despegar (suspensión) -->
+    <g id={ig('rueda-tras')} class="coche__rueda" data-rueda>
+      <g id={ig('neumaticos-tras')} class="zona" data-zona="neumaticos">
+        <circle class="rueda__neumatico" cx={tras.cx} cy={tras.cy} r="31" />
+        <circle class="rueda__llanta" cx={tras.cx} cy={tras.cy} r="20" />
+        <path class="rueda__radios" d={radios(tras.cx, tras.cy)} />
+      </g>
+      <g class="zona" data-zona="frenos">
+        <circle class="rueda__disco" cx={tras.cx} cy={tras.cy} r="15" />
+        <path class="rueda__pinza" d={`M${tras.cx - 14} ${tras.cy - 9} A17 17 0 0 1 ${tras.cx - 4} ${tras.cy - 16.5}`} />
+      </g>
+      <circle class="rueda__buje" cx={tras.cx} cy={tras.cy} r="4" />
+    </g>
+    <g id={ig('rueda-del')} class="coche__rueda" data-rueda>
+      <g id={ig('neumaticos-del')} class="zona" data-zona="neumaticos">
+        <circle class="rueda__neumatico" cx={del.cx} cy={del.cy} r="31" />
+        <circle class="rueda__llanta" cx={del.cx} cy={del.cy} r="20" />
+        <path class="rueda__radios" d={radios(del.cx, del.cy)} />
+      </g>
+      <g id={ig('frenos')} class="zona" data-zona="frenos">
+        <circle class="rueda__disco" cx={del.cx} cy={del.cy} r="15" />
+        <path class="rueda__pinza" d={`M${del.cx + 4} ${del.cy - 16.5} A17 17 0 0 1 ${del.cx + 14} ${del.cy - 9}`} />
+      </g>
+      <circle class="rueda__buje" cx={del.cx} cy={del.cy} r="4" />
+    </g>
+  </g>
+
+  <rect class="coche__escaner" x="-40" y="150" width="40" height="460" fill={`url(#${g('escan')})`} data-escaner />
+  <path class="coche__cordon" d="M0 0" data-cordon />
+</svg>
+
+<style>
+  .coche { width: 100%; height: auto; overflow: visible; }
+  .elevador__transicion { display: none; }
+  .transicion__pieza { fill: var(--mosaico); stroke: var(--junta); stroke-opacity: 0.5; stroke-width: 0.8; }
+  [data-letras-trans] { fill: var(--blanco); }
+  .coche__suelo { stroke: var(--acero-2); stroke-width: 1.5; fill: none; }
+  .elevador__columnas rect { fill: #121923; stroke: #2A3644; stroke-width: 1.2; }
+  .elevador__columnas .elevador__travesano { fill: #1C2530; }
+  .elevador__columnas .elevador__base { fill: #1C2530; stroke: none; }
+  .elevador__detalle { stroke: #222D3A; stroke-width: 1; fill: none; stroke-dasharray: 2 6; }
+  .elevador__brazos rect { fill: #1C2530; stroke: #3A4758; stroke-width: 1; }
+  .elevador__brazos .elevador__taco { fill: #3A4758; }
+  .carroceria__chapa { stroke-width: 1.8; transition: fill-opacity 600ms var(--curva); }
+  .carroceria__cristal { stroke: #2A3644; stroke-width: 1; transition: fill-opacity 600ms var(--curva); }
+  .carroceria__linea { stroke: #2A3644; stroke-width: 1.2; fill: none; stroke-linecap: round; }
+  .carroceria__detalle { fill: #121924; stroke: #3B5A86; stroke-width: 1; }
+  .carroceria__faro { fill: #BFE6FF; opacity: 0.75; }
+  .carroceria__piloto { fill: #2E3A4A; }
+  .rueda__neumatico { fill: #07090D; stroke: #2A3644; stroke-width: 2; }
+  .rueda__llanta { fill: #1A222D; stroke: #3B4A5C; stroke-width: 1.5; }
+  .rueda__radios { stroke: #3B4A5C; stroke-width: 2.2; fill: none; stroke-linecap: round; }
+  .rueda__disco { fill: none; stroke: #2A3644; stroke-width: 1.4; }
+  .rueda__pinza { fill: none; stroke: #33404F; stroke-width: 5; stroke-linecap: round; }
+  .rueda__buje { fill: #3B4A5C; }
+  .coche__interior { opacity: 0; transition: opacity 500ms var(--curva); }
+  .coche__interior path, .coche__interior rect, .coche__interior circle { fill: none; stroke: var(--azul-texto); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+  .coche__escaner { opacity: 0; mix-blend-mode: screen; }
+  .coche__cordon { fill: none; stroke: var(--arco); stroke-width: 1.4; opacity: 0; }
+
+  /* Elevado (estado final estático: sin JS, móvil y movimiento reducido) */
+  .coche--elevado [data-cuerpo] { transform: translateY(-180px); }
+
+  /* Radiografía azul */
+  .is-rayos .carroceria__chapa { fill-opacity: 0.06; stroke: var(--azul-texto); }
+  .is-rayos .carroceria__cristal { fill-opacity: 0.1; stroke: rgba(107, 164, 255, 0.55); }
+  .is-rayos .carroceria__linea { stroke: rgba(107, 164, 255, 0.45); }
+  .is-rayos .carroceria__detalle { fill: none; stroke: rgba(107, 164, 255, 0.6); }
+  .is-rayos .carroceria__piloto { fill: none; stroke: rgba(107, 164, 255, 0.6); }
+  .is-rayos .coche__interior { opacity: 1; }
+  .is-rayos .rueda__neumatico { fill: rgba(20, 99, 255, 0.05); stroke: var(--azul-texto); }
+  .is-rayos .rueda__llanta { fill: none; stroke: rgba(107, 164, 255, 0.7); }
+  .is-rayos .rueda__radios { stroke: rgba(107, 164, 255, 0.55); }
+  .is-rayos .rueda__disco, .is-rayos .rueda__pinza { stroke: var(--azul-texto); }
+  .is-rayos .rueda__pinza { stroke-width: 4; }
+
+  /* Zona activa: el resto baja al 20 % */
+  .zona, .coche__carroceria, .elevador__brazos, .elevador__columnas, .rueda__buje { transition: opacity 360ms var(--curva), filter 360ms var(--curva); }
+  .tiene-activa .zona, .tiene-activa .coche__carroceria, .tiene-activa .rueda__buje { opacity: 0.2; }
+  .tiene-activa .zona.is-activa { opacity: 1; filter: drop-shadow(0 0 4px rgba(191, 230, 255, 0.75)); }
+  .tiene-activa .zona.is-activa :is(path, rect, circle) { stroke: var(--arco); }
+  .tiene-activa .zona.is-activa .rueda__neumatico { fill: rgba(191, 230, 255, 0.06); }
+  .tiene-activa .coche__cordon { opacity: 1; }
+
+  /* Zonas pulsables (selector de la cita) */
+  .coche--pulsable .zona { cursor: pointer; }
+  .coche--pulsable .zona:hover { opacity: 1; filter: drop-shadow(0 0 3px rgba(191, 230, 255, 0.6)); }
+</style>
