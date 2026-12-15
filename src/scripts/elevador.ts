@@ -83,7 +83,7 @@ export async function iniciarElevador() {
   const tramo = (1 - ZONA0) / N;
 
   const tl = gsap.timeline({ defaults: { ease: 'none' } });
-  // 1. Las letras bajan, el mosaico se separa, las serifas se estiran en travesaño y brazos
+  // 1. Las letras bajan, las piezas se separan, las serifas se estiran en travesaño y brazos
   tl.fromTo(letrasT, { y: 0, opacity: 1 }, { y: 470, opacity: 0, duration: 0.16, ease: 'power1.in' }, 0);
   piezasT.forEach((p) => tl.fromTo(p, { x: 0, y: 0, opacity: 1 }, { x: Number(p.dataset.dx), y: Number(p.dataset.dy), opacity: 0, duration: 0.12, ease: 'power2.out' }, 0));
   tl.fromTo(travesano, { scaleX: 0.06, transformOrigin: '50% 50%', fill: '#EEF3F9' }, { scaleX: 1, fill: '#1C2530', duration: 0.1 }, 0.02);

@@ -1,9 +1,9 @@
 /* ===== Sistema visual Talleres Remm: todas las variables en este archivo ===== */
-@font-face { font-family: 'Playfair Display'; font-style: normal; font-weight: 900; font-display: swap;
-  src: url('/fonts/playfair-display-latin-900-normal.woff2') format('woff2');
+@font-face { font-family: 'Fraunces'; font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url('/fonts/fraunces-latin-soft-normal.woff2') format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: 'Playfair Display'; font-style: normal; font-weight: 900; font-display: swap;
-  src: url('/fonts/playfair-display-latin-ext-900-normal.woff2') format('woff2');
+@font-face { font-family: 'Fraunces'; font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url('/fonts/fraunces-latin-ext-soft-normal.woff2') format('woff2');
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: 'Hanken Grotesk'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/hanken-grotesk-latin-400-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+FEFF; }
 @font-face { font-family: 'Hanken Grotesk'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/hanken-grotesk-latin-ext-400-normal.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+A720-A7FF; }
@@ -15,8 +15,12 @@
   --noche: #06080C;
   --acero: #0F141C;
   --acero-2: #1C2530;
-  --mosaico: #1F4E8C;
-  --junta: #C9DCEB;
+  /* Plano técnico (fondo del hero, Dónde estamos y pie) */
+  --plano-fondo: #0B1522;
+  --plano-linea: #121F2E;
+  --plano-linea-2: #1A2C42;
+  --plano-pieza: #34557D;
+  --plano-eje: #26405F;
   --azul: #1463FF;
   --azul-texto: #6BA4FF;
   --arco: #BFE6FF;
@@ -24,7 +28,7 @@
   --gris: #9AA8B8;
   --aviso: #FF5A4F;
 
-  --serif: 'Playfair Display', 'Times New Roman', serif;
+  --serif: 'Fraunces', Georgia, 'Times New Roman', serif;
   --sans: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --curva: cubic-bezier(0.2, 0.8, 0.2, 1);
   --radio: 2px;
@@ -35,8 +39,11 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { overflow-x: clip; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--cabecera) + 12px); }
+/* Fraunces con suavidad máxima: serifas y remates redondeados */
+html { font-variation-settings: 'SOFT' 100; overflow-x: clip; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--cabecera) + 12px); }
+/* El fondo de "Dónde estamos" se prolonga bajo el pie: se recorta al final de la página */
 body {
+  overflow-y: clip;
   margin: 0; background: var(--noche); color: var(--blanco);
   font-family: var(--sans); font-size: clamp(17px, 0.3vw + 16px, 18px); line-height: 1.6;
   -webkit-font-smoothing: antialiased; overflow-x: clip;
@@ -110,12 +117,8 @@ h2 { font-size: clamp(2.2rem, 5.4vw, 4.8rem); }
   .costura--revela + * { animation: descubrir linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
 }
 @keyframes costura { from { transform: scaleX(0); } 99% { opacity: 1; } to { transform: scaleX(1); opacity: 0.35; } }
-@keyframes descubrir { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
-
-/* Mosaico a sangre (dónde estamos, pie) */
-.mosaico-fondo { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
-.mosaico-fondo .pz { fill: var(--mosaico); }
-.mosaico-fondo .jt { stroke: var(--junta); stroke-opacity: 0.55; stroke-width: 6; fill: none; }
+/* Abajo no recorta: el fondo de "Dónde estamos" continúa bajo el pie */
+@keyframes descubrir { from { clip-path: inset(0 100% -200vh 0); } to { clip-path: inset(0 0 -200vh 0); } }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

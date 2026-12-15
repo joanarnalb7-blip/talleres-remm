@@ -25,7 +25,8 @@ const muelle = (x0: number, y0: number, x1: number, y1: number, n = 7, a = 7) =>
   return d + `L${x1} ${y1}`;
 };
 import { letras } from '../lib/remm';
-const escala = 548 / 3620;
+const anchoLetras = letras[letras.length - 1].x + letras[letras.length - 1].w;
+const escala = 548 / anchoLetras;
 const fragmentos = Array.from({ length: 16 }, (_, i) => {
   const x = 226 + (i % 8) * 70 + ((i * 37) % 23);
   const y = i < 8 ? 44 + ((i * 13) % 9) : 168 + ((i * 7) % 10);
@@ -73,7 +74,7 @@ const ig = (n: string) => (id === 'coche' ? n : `${id}-${n}`);
     <g class="elevador__transicion" data-transicion aria-hidden="true">
       {fragmentos.map((f) => <path class="transicion__pieza" d={f.d} data-dx={f.dx} data-dy={f.dy} />)}
       <g data-letras-trans transform={`translate(226 58) scale(${escala})`}>
-        {letras.map((l) => <path d={l.d} transform={`translate(${l.x + 15} 0)`} fill-rule="evenodd" />)}
+        {letras.map((l) => <path d={l.d} transform={`translate(${l.x} 0)`} />)}
       </g>
     </g>
   )}
@@ -170,7 +171,7 @@ const ig = (n: string) => (id === 'coche' ? n : `${id}-${n}`);
 <style>
   .coche { width: 100%; height: auto; overflow: visible; }
   .elevador__transicion { display: none; }
-  .transicion__pieza { fill: var(--mosaico); stroke: var(--junta); stroke-opacity: 0.5; stroke-width: 0.8; }
+  .transicion__pieza { fill: var(--plano-linea-2); stroke: var(--plano-pieza); stroke-width: 0.8; }
   [data-letras-trans] { fill: var(--blanco); }
   .coche__suelo { stroke: var(--acero-2); stroke-width: 1.5; fill: none; }
   .elevador__columnas rect { fill: #121923; stroke: #2A3644; stroke-width: 1.2; }

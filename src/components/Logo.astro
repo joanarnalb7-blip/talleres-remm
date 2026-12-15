@@ -3,5 +3,5 @@ import { letras, viewBox } from '../lib/remm';
 const { clase = '' } = Astro.props as { clase?: string };
 ---
 <svg class={`logo-remm ${clase}`} viewBox={viewBox} aria-hidden="true" focusable="false">
-  {letras.map((l) => <path d={l.d} transform={`translate(${l.x} 0)`} fill="currentColor" fill-rule="evenodd" />)}
+  {letras.map((l) => <path d={l.d} transform={`translate(${l.x} 0)`} fill="currentColor" />)}
 </svg>

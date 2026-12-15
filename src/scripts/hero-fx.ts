@@ -1,5 +1,5 @@
 /**
- * Hero REMM: entrada con el arco por las juntas, soplete con el cursor y chispas.
+ * Hero REMM: entrada con el arco por la cuadrícula del plano, soplete con el cursor y chispas.
  * Se carga después del contenido. Sin JS, el SVG ya se ve terminado.
  */
 import { Chispero, reducido, esMovil } from './chispas';
@@ -12,7 +12,7 @@ export function iniciarHero() {
   if (!hero || hero.dataset.listo) return;
   hero.dataset.listo = '1';
   const raiz = document.documentElement;
-  const mosaico = hero.querySelector<SVGSVGElement>('[data-mosaico]')!;
+  const plano = hero.querySelector<SVGSVGElement>('[data-plano]')!; 
   const remm = hero.querySelector<SVGSVGElement>('[data-remm]')!;
   const lienzo = hero.querySelector<HTMLCanvasElement>('[data-lienzo]')!;
   const texto = hero.querySelector<HTMLElement>('[data-hero-texto]')!;
@@ -25,9 +25,9 @@ export function iniciarHero() {
   const movil = esMovil();
   const chispero = new Chispero(lienzo, movil ? 60 : 180);
   const luzLetras = remm.querySelector<SVGFEPointLightElement>('[data-luz-letras]')!;
-  const luzMask = mosaico.querySelector<SVGCircleElement>('[data-luz-mask]')!;
-  const ondaMask = mosaico.querySelector<SVGCircleElement>('[data-onda-mask]')!;
-  const onda = mosaico.querySelector<SVGPathElement>('[data-onda]')!;
+  const luzMask = plano.querySelector<SVGCircleElement>('[data-luz-mask]')!;
+  const ondaMask = plano.querySelector<SVGCircleElement>('[data-onda-mask]')!;
+  const onda = plano.querySelector<SVGPathElement>('[data-onda]')!;
   const filos = [...remm.querySelectorAll<SVGPathElement>('[data-filo]')];
   const trazas = [...remm.querySelectorAll<SVGPathElement>('[data-traza]')];
   const letras = [...remm.querySelectorAll<SVGPathElement>('[data-letra]')];
@@ -57,7 +57,7 @@ export function iniciarHero() {
   const moverLuz = (cx: number, cy: number) => {
     luz.x = cx; luz.y = cy;
     if (movil && cuentaLuz++ % 4 !== 0) return; // el bisel se recalcula a 15 fps en móvil
-    const [mx, my] = aSvg(mosaico, cx, cy);
+    const [mx, my] = aSvg(plano, cx, cy);
     luzMask.setAttribute('cx', String(mx));
     luzMask.setAttribute('cy', String(my));
     const [lx, ly] = aSvg(remm, cx, cy);
@@ -153,11 +153,12 @@ export function iniciarHero() {
   }
 
   function entrada() {
-    const verts: P[] = JSON.parse(mosaico.dataset.verts || '[]');
-    const grupoJ = mosaico.querySelector<SVGGElement>('[data-juntas]')!;
-    const base = grupoJ.querySelector<SVGUseElement>('[data-juntas-base]')!;
-    const piezas = [...mosaico.querySelectorAll<SVGPathElement>('[data-piezas] path')];
-    // Juntas sueltas solo para la entrada; al terminar vuelve el trazado único
+    const verts: P[] = JSON.parse(plano.dataset.verts || '[]');
+    const grupoJ = plano.querySelector<SVGGElement>('[data-juntas]')!;
+    const base = grupoJ.querySelector<SVGGElement>('[data-juntas-base]')!;
+    const piezas = [...plano.querySelectorAll<SVGPathElement>('[data-dibujo] .hero__pieza')];
+    const trazosDibujo = plano.querySelectorAll('.hero__ejes, .hero__cotas');
+    // Líneas sueltas solo para la entrada; al terminar vuelve el trazado único
     const NS = 'http://www.w3.org/2000/svg';
     const frag = document.createDocumentFragment();
     const juntas = (grupoJ.dataset.aristas || '').split(';').map((par) => {
@@ -172,9 +173,9 @@ export function iniciarHero() {
     grupoJ.appendChild(frag);
     base.style.display = 'none';
     limpiarJuntas = () => { juntas.forEach((p) => p.remove()); base.style.display = ''; };
-    // Esquina visible superior izquierda del mosaico (depende del recorte en móvil)
-    const r = mosaico.getBoundingClientRect();
-    const [ex, ey] = aSvg(mosaico, r.left + r.width * 0.12, r.top + r.height * 0.16);
+    // Esquina visible superior izquierda del plano (depende del recorte en móvil)
+    const r = plano.getBoundingClientRect();
+    const [ex, ey] = aSvg(plano, r.left + r.width * 0.12, r.top + r.height * 0.16);
     // Grafo de juntas y distancias (Dijkstra simple; ~1.000 vértices)
     const ady: [number, number][][] = verts.map(() => []);
     const datosJ = juntas.map((p) => {
@@ -196,8 +197,8 @@ export function iniciarHero() {
       for (const [w, l] of ady[u]) if (du + l < dist[w]) dist[w] = du + l;
     }
     // Normaliza a la zona visible: el punto visible más lejano llega en ~0,95 s
-    const [vx0, vy0] = aSvg(mosaico, r.left, r.top);
-    const [vx1, vy1] = aSvg(mosaico, r.right, r.bottom);
+    const [vx0, vy0] = aSvg(plano, r.left, r.top);
+    const [vx1, vy1] = aSvg(plano, r.right, r.bottom);
     let maxVis = 1;
     verts.forEach((v, i) => { if (v[0] >= vx0 && v[0] <= vx1 && v[1] >= vy0 && v[1] <= vy1 && isFinite(dist[i])) maxVis = Math.max(maxVis, dist[i]); });
     const T0 = 150, TJ = 950;
@@ -217,19 +218,21 @@ export function iniciarHero() {
       animaciones.push(j.p.animate([
         { strokeDasharray: '1 1', strokeDashoffset: 1, stroke: '#ffffff', strokeOpacity: 1 },
         { strokeDasharray: '1 1', strokeDashoffset: 0, stroke: '#BFE6FF', strokeOpacity: 1, offset: 0.35 },
-        { strokeDasharray: '1 1', strokeDashoffset: 0, stroke: '#C9DCEB', strokeOpacity: 0.5 },
+        { strokeDasharray: '1 1', strokeDashoffset: 0, stroke: '#1A2C42', strokeOpacity: 1 },
       ], { duration: dur + 520, delay: ret, easing: 'linear', fill: 'both' }));
     }
-    // Piezas: se descubren cuando la luz pasa por sus vértices
+    // Piezas del plano: se dibujan a línea cuando la luz llega a su centro
+    const [ix, iy] = verts[inicio];
     for (const p of piezas) {
-      const ids = (p.dataset.v || '').split(',').map(Number);
-      if (!ids.some(dentro)) continue;
-      const d = Math.min(...ids.map((i) => dist[i] ?? Infinity));
-      const ret = isFinite(d) ? ms(d) + 60 : T0 + TJ;
-      animaciones.push(p.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, delay: ret, easing: CURVA, fill: 'both' }));
+      const [cx, cy] = (p.dataset.c || '0,0').split(',').map(Number);
+      const ret = ms((Math.abs(cx - ix) + Math.abs(cy - iy)) * 0.9);
+      animaciones.push(p.animate([
+        { strokeDasharray: '1 1', strokeDashoffset: 1, stroke: '#BFE6FF' },
+        { strokeDasharray: '1 1', strokeDashoffset: 0, stroke: '#BFE6FF', offset: 0.7 },
+        { strokeDasharray: '1 1', strokeDashoffset: 0, stroke: '#34557D' },
+      ], { duration: 900, delay: ret, easing: CURVA, fill: 'both' }));
     }
-    const esmalte = hero!.querySelector('[data-esmalte]');
-    if (esmalte) animaciones.push(esmalte.animate([{ opacity: 0 }, { opacity: 0.16 }], { duration: 800, delay: 500, easing: CURVA, fill: 'both' }));
+    trazosDibujo.forEach((e) => animaciones.push(e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: T0 + TJ * 0.7, easing: CURVA, fill: 'both' })));
     // Letras: la luz recorre su contorno, una tras otra, y se encienden al cerrarse
     const LT0 = 1000, LDUR = 300, LGAP = 170;
     const lechos = [...remm.querySelectorAll<SVGPathElement>('[data-lecho]')];
@@ -243,14 +246,12 @@ export function iniciarHero() {
       animaciones.push(letras[i].animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, delay: ini + LDUR - 20, easing: CURVA, fill: 'both' }));
       animaciones.push(lechos[i].animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: ini - 80, easing: CURVA, fill: 'both' }));
     });
-    const grietas = remm.querySelector('.remm__grietas')!;
-    animaciones.push(grietas.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: LT0 + 3 * LGAP + LDUR, fill: 'both' }));
     // Texto y botones al final (los botones funcionan desde el primer instante)
     animaciones.push(texto.animate([{ opacity: 0.01, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 1820, easing: CURVA, fill: 'both' }));
 
     // Chispas y punto de arco ligados al reloj de la entrada
     const inicioT = performance.now();
-    const [sx, sy] = desdeSvg(mosaico, verts[inicio][0], verts[inicio][1]);
+    const [sx, sy] = desdeSvg(plano, verts[inicio][0], verts[inicio][1]);
     const largos = trazas.map((tr) => tr.getTotalLength());
     let flashHecho = false;
     const cerradas = new Set<number>();
@@ -323,10 +324,10 @@ export function iniciarHero() {
       }
     });
     hero.addEventListener('pointerleave', () => { luz.on = false; });
-    // Clic en el mosaico: la luz se extiende por las juntas y se apaga en 1,5 s
+    // Clic en el plano: la luz se extiende por la cuadrícula y se apaga en 1,5 s
     hero.addEventListener('click', (ev) => {
       if ((ev.target as Element).closest('a, button, [data-hero-texto]')) return;
-      const [mx, my] = aSvg(mosaico, ev.clientX, ev.clientY);
+      const [mx, my] = aSvg(plano, ev.clientX, ev.clientY);
       ondaMask.setAttribute('cx', String(mx));
       ondaMask.setAttribute('cy', String(my));
       onda.getAnimations().forEach((a) => a.cancel());
