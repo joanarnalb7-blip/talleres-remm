@@ -2,10 +2,10 @@
  * Prepara las fotos de ambiente: tratamiento de color común y exportación a AVIF y WebP.
  *  - Sombras hacia --noche (#06080C), luces frías, rojos muy desaturados (los elevadores
  *    rojos no compiten con el azul) y piel natural (los tonos piel se respetan).
- *  - remm-foto-bajos: se recorta la parte derecha para que no salga el bote de marca.
+ *  - trabajos-bajos: se recorta la parte derecha para que no salga el bote de marca.
  *  - Nunca se amplía por encima del tamaño original.
  *
- * Uso: deja los PNG originales en `fotos-originales/` y ejecuta `npm run fotos`.
+ * Uso: deja las fotos originales (PNG, JPG o WebP) en `fotos-originales/` y ejecuta `npm run fotos`.
  * Las originales NO se publican (están fuera de `public/`). El rótulo es solo referencia.
  */
 import sharp from 'sharp';
@@ -15,9 +15,12 @@ import path from 'node:path';
 const ORIGEN = 'fotos-originales';
 const DESTINO = 'public/img';
 const fotos = [
-  { archivo: 'remm-foto-elevador.png', recorte: null },
-  // Recorte por la derecha: conserva el 74 % izquierdo [ajustar al ver la foto]
-  { archivo: 'remm-foto-bajos.png', recorte: { derecha: 0.26 } },
+  // Otros trabajos (fondo de apertura). Recorte por la derecha para que no salga el bote de marca.
+  { archivo: 'trabajos-bajos.webp', recorte: { derecha: 0.09 } },
+  // El taller
+  { archivo: 'taller-elevador.webp', recorte: null },
+  { archivo: 'taller-rueda.webp', recorte: null },
+  { archivo: 'taller-herramientas.webp', recorte: null },
 ];
 
 function rgb2hsl(r, g, b) {
@@ -69,7 +72,7 @@ for (const f of fotos) {
   const { data, info } = await img.raw().toBuffer({ resolveWithObject: true });
   tratar(data);
   const base = sharp(data, { raw: { width: info.width, height: info.height, channels: 3 } });
-  const nombre = path.basename(f.archivo, '.png');
+  const nombre = path.basename(f.archivo, path.extname(f.archivo));
   await base.clone().avif({ quality: 55, effort: 6 }).toFile(path.join(DESTINO, `${nombre}.avif`));
   await base.clone().webp({ quality: 78 }).toFile(path.join(DESTINO, `${nombre}.webp`));
   console.log(`${nombre}: ${info.width}×${info.height} → AVIF y WebP`);

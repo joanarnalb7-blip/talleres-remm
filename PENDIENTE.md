@@ -3,14 +3,14 @@
 Nada de esta lista se ha inventado en la web: o falta, o está marcado para confirmar.
 
 ## Falta (lo tiene que dar el taller)
-- [ ] **Fotos reales** de la fachada, el interior y el equipo (en "El taller" hay espacios rotulados).
+- [ ] **Fotos del propio taller** (fachada, interior, equipo). Ahora "Otros trabajos" y "El taller"
+      usan 4 fotos de ambiente que dio el cliente (2026-12-15). Si no son del taller, confirmar que
+      se pueden usar (licencia) y cambiarlas por fotos propias cuando las haya: copiarlas a
+      `fotos-originales/` con el mismo nombre y ejecutar `npm run fotos`.
 - [ ] **Foto grande y de frente del rótulo**, para afinar las letras REMM. ⚠️ La foto de referencia
       `remm-rotulo.png` **no estaba en el ordenador**: las letras se han dibujado a partir de la
       descripción (serifa gruesa, mayúsculas, R con pierna recta, E de brazo corto, M de asta
       izquierda fina) y de Playfair Display 900. Hay que compararlas con el rótulo real.
-- [ ] **Fotos de ambiente** `remm-foto-elevador.png` y `remm-foto-bajos.png`: tampoco estaban.
-      Cuando lleguen: copiarlas a `fotos-originales/` y ejecutar `npm run fotos`. Revisar el
-      recorte de la derecha de `remm-foto-bajos` (bote de marca) en `scripts/fotos.mjs`.
 - [ ] **Lista confirmada de servicios** (las 6 zonas y los 4 "otros trabajos" son provisionales).
 - [ ] **Email, WhatsApp y redes.**
 - [ ] **Historia y equipo**, y si se puede decir "desde 1985".
