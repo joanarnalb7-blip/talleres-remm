@@ -1,5 +1,5 @@
 /**
- * Letras REMM: Fraunces "soft" (900, suavidad 100), serifa redondeada en la línea del rótulo.
+ * Letras REMM: Bodoni Moda (800, tamaño óptico 18), la misma letra de los títulos.
  * Se generan con `npm run letras` (scripts/letras.mjs → remm-letras.json).
  * Unidades: altura de mayúscula 700, línea base en y = 700.
  */

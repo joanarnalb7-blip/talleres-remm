@@ -12,7 +12,7 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" v
 <image href="data:image/svg+xml;base64,${Buffer.from(fondo).toString('base64')}" width="1200" height="1500" y="-300" preserveAspectRatio="xMidYMid slice"/>
 <rect width="1200" height="630" fill="url(#v)"/>
 <g transform="translate(${110 - caja.x * k} 170) scale(${k})"><g fill="none" stroke="#22344A" stroke-width="18" stroke-linejoin="round">${paths}</g><g fill="#EEF3F9">${paths}</g></g>
-<text x="110" y="520" font-family="Georgia, serif" font-weight="900" font-size="44" fill="#EEF3F9">TALLER MECÁNICO EN BADALONA</text>
+<text x="110" y="520" font-family="Didot, Bodoni 72, Georgia, serif" font-weight="700" font-size="44" fill="#EEF3F9">TALLER MECÁNICO EN BADALONA</text>
 </svg>`;
 await sharp(Buffer.from(svg)).jpeg({ quality: 82, mozjpeg: true }).toFile('public/og.jpg');
 console.log('public/og.jpg');

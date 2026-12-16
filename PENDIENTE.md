@@ -7,8 +7,8 @@ Nada de esta lista se ha inventado en la web: o falta, o está marcado para conf
       usan 4 fotos de ambiente que dio el cliente (2026-12-15). Si no son del taller, confirmar que
       se pueden usar (licencia) y cambiarlas por fotos propias cuando las haya: copiarlas a
       `fotos-originales/` con el mismo nombre y ejecutar `npm run fotos`.
-- [ ] **Letras REMM**: ahora son Fraunces en versión suave (serifa redondeada), a petición del cliente
-      (2026-12-15). Si se quiere que se parezcan más al rótulo real, hace falta una foto grande y de frente.
+- [ ] **Letras REMM**: ahora son Bodoni Moda, la misma letra de los títulos, a petición del cliente
+      (2026-12-16). Si se quiere que se parezcan más al rótulo real, hace falta una foto grande y de frente.
 - [ ] **Lista confirmada de servicios** (las 6 zonas y los 4 "otros trabajos" son provisionales).
 - [ ] **Email, WhatsApp y redes.**
 - [ ] **Historia y equipo**, y si se puede decir "desde 1985".

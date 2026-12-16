@@ -1,15 +1,15 @@
 /**
- * Genera las letras REMM (src/lib/remm-letras.json) a partir de Fraunces "soft"
- * (peso 900, suavidad 100): serifa redondeada. Unidades: mayúscula 700, base en y = 700.
+ * Genera las letras REMM (src/lib/remm-letras.json) a partir de Bodoni Moda, la misma
+ * letra de los títulos (peso 800, tamaño óptico 18). Unidades: mayúscula 700, base en y = 700.
  * Uso: npm run letras
  */
 import * as fontkit from 'fontkit';
 import fs from 'node:fs';
 
-const fuente = fontkit.openSync('node_modules/@fontsource-variable/fraunces/files/fraunces-latin-soft-normal.woff2');
-const v = fuente.getVariation({ wght: 900, SOFT: 100 });
+const fuente = fontkit.openSync('node_modules/@fontsource-variable/bodoni-moda/files/bodoni-moda-latin-opsz-normal.woff2');
+const v = fuente.getVariation({ wght: 800, opsz: 18 });
 const k = 700 / fuente.capHeight;
-const HUECO = 120;
+const HUECO = 110;
 const r1 = (s) => s.replace(/-?\d+\.\d+/g, (n) => String(Math.round(Number(n) * 10) / 10));
 
 let x = 0;
