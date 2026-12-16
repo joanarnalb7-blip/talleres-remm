@@ -18,6 +18,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@fontsource-variable/fraunces": "^5.3.2",
+    "@fontsource-variable/nunito": "^5.3.1",
     "@fontsource/hanken-grotesk": "^5.2.0",
     "@fontsource/playfair-display": "^5.2.0",
     "fontkit": "^3.1.1",
