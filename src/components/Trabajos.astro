@@ -46,7 +46,7 @@ import { trabajos, t } from '../data/es';
   .trabajos__linea:hover::after, .trabajos__linea:focus-within::after { transform: scaleX(1); }
   .trabajos__linea a { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; grid-template-areas: 'num nombre ir' 'num frase ir'; column-gap: 16px; padding: clamp(18px, 2.4vw, 30px) 0; color: var(--blanco); text-decoration: none; align-items: baseline; }
   .trabajos__num { grid-area: num; color: #5F6D7D; font-size: 0.9rem; }
-  .trabajos__nombre { grid-area: nombre; font-family: var(--serif); font-weight: 750; text-transform: uppercase; line-height: 1; letter-spacing: 0.01em; font-size: clamp(1.45rem, 6.2vw, 3.6rem); transition: transform 420ms var(--curva); }
+  .trabajos__nombre { grid-area: nombre; font-family: var(--serif); font-variation-settings: var(--serif-opsz); font-weight: 650; text-transform: uppercase; line-height: 1; letter-spacing: 0.01em; font-size: clamp(1.4rem, 5.8vw, 3.6rem); transition: transform 420ms var(--curva); }
   .trabajos__frase { grid-area: frase; color: var(--gris); margin-top: 8px; max-width: 52ch; }
   .trabajos__ir { grid-area: ir; align-self: center; color: var(--azul-texto); width: 28px; transition: transform 320ms var(--curva); }
   .trabajos__linea a:hover .trabajos__nombre { transform: translateX(8px); }
