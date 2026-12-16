@@ -17,7 +17,8 @@ import { faqs, t } from '../data/es';
 
 <style>
   .preguntas { padding-top: 0; }
-  .preguntas__rejilla { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .preguntas__rejilla { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(28px, 4vw, 40px); }
+  .preguntas__rejilla .titulo { margin: 0; }
   .preguntas__lista { border-top: 1px solid var(--acero-2); }
   .pregunta { border-bottom: 1px solid var(--acero-2); }
   .pregunta summary { list-style: none; display: flex; justify-content: space-between; gap: 24px; align-items: center; min-height: 64px; padding: 16px 0; cursor: pointer; font-weight: 700; font-size: 1.1rem; }
@@ -28,5 +29,9 @@ import { faqs, t } from '../data/es';
   .pregunta__signo::after { transform: rotate(90deg); }
   .pregunta[open] .pregunta__signo::after { transform: rotate(0deg); }
   .pregunta__r p { color: var(--gris); margin: 0 0 20px; }
-  @media (min-width: 1024px) { .preguntas__rejilla { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
+  @media (min-width: 1024px) {
+    /* Título y lista separados: el título no llega a la columna de preguntas */
+    .preguntas__rejilla { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); column-gap: clamp(56px, 7vw, 128px); align-items: start; }
+    .preguntas__rejilla .titulo { font-size: clamp(2.4rem, 4.2vw, 4.4rem); }
+  }
 </style>
