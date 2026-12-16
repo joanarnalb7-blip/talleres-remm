@@ -26,10 +26,14 @@ const muelle = (x0: number, y0: number, x1: number, y1: number, n = 7, a = 7) =>
 };
 import { letras } from '../lib/remm';
 const anchoLetras = letras[letras.length - 1].x + letras[letras.length - 1].w;
-const escala = 548 / anchoLetras;
+// REMM de la transición más pequeño y centrado sobre el travesaño, con aire alrededor
+const ANCHO_T = 330;
+const escala = ANCHO_T / anchoLetras;
+const altoT = 700 * escala;
+const xT = 500 - ANCHO_T / 2, yT = 152 - altoT;
 const fragmentos = Array.from({ length: 16 }, (_, i) => {
-  const x = 226 + (i % 8) * 70 + ((i * 37) % 23);
-  const y = i < 8 ? 44 + ((i * 13) % 9) : 168 + ((i * 7) % 10);
+  const x = 322 + (i % 8) * 46 + ((i * 37) % 17);
+  const y = i < 8 ? 62 + ((i * 13) % 9) : 158 + ((i * 7) % 8);
   const s = 9 + ((i * 29) % 11);
   return { d: `M${x} ${y}l${s} ${-s * 0.3}l${s * 0.5} ${s * 0.9}l${-s * 0.8} ${s * 0.6}z`, dx: (x - 500) * 0.35, dy: (i < 8 ? -1 : 1) * (30 + ((i * 17) % 30)) };
 });
@@ -73,7 +77,7 @@ const ig = (n: string) => (id === 'coche' ? n : `${id}-${n}`);
   {conElevador && (
     <g class="elevador__transicion" data-transicion aria-hidden="true">
       {fragmentos.map((f) => <path class="transicion__pieza" d={f.d} data-dx={f.dx} data-dy={f.dy} />)}
-      <g data-letras-trans transform={`translate(226 58) scale(${escala})`}>
+      <g data-letras-trans transform={`translate(${xT} ${yT}) scale(${escala})`}>
         {letras.map((l) => <path d={l.d} transform={`translate(${l.x} 0)`} />)}
       </g>
     </g>

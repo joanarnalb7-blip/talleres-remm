@@ -42,18 +42,29 @@
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { overflow-x: clip; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--cabecera) + 12px); }
-/* Reflejos muy leves sobre el negro: luz azulada fija detrás de todo el contenido */
+/* Reflejos sobre el negro: una capa fija (luz ambiente que acompaña la vista)
+   y otra que se desplaza con la página (cada tramo tiene su propio brillo). */
 body::before {
   content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background:
-    radial-gradient(55vw 42vh at 10% 6%, rgba(107, 164, 255, 0.055), transparent 72%),
-    radial-gradient(48vw 52vh at 94% 58%, rgba(191, 230, 255, 0.035), transparent 72%),
-    radial-gradient(70vw 38vh at 38% 108%, rgba(20, 99, 255, 0.05), transparent 72%),
-    linear-gradient(114deg, transparent 34%, rgba(255, 255, 255, 0.016) 47%, transparent 60%);
+    radial-gradient(60vw 48vh at 8% 4%, rgba(107, 164, 255, 0.10), transparent 72%),
+    radial-gradient(52vw 56vh at 96% 56%, rgba(191, 230, 255, 0.06), transparent 72%),
+    radial-gradient(80vw 46vh at 36% 110%, rgba(20, 99, 255, 0.09), transparent 72%),
+    linear-gradient(114deg, transparent 32%, rgba(255, 255, 255, 0.028) 46%, transparent 60%),
+    linear-gradient(180deg, rgba(20, 32, 50, 0.22), rgba(10, 16, 26, 0.10) 60%, rgba(20, 32, 50, 0.18));
+}
+body::after {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(46vw 900px at 92% 12%, rgba(107, 164, 255, 0.07), transparent 70%),
+    radial-gradient(50vw 1000px at 4% 30%, rgba(191, 230, 255, 0.05), transparent 70%),
+    radial-gradient(44vw 900px at 88% 48%, rgba(20, 99, 255, 0.07), transparent 70%),
+    radial-gradient(52vw 1000px at 10% 66%, rgba(107, 164, 255, 0.06), transparent 70%),
+    radial-gradient(46vw 900px at 80% 84%, rgba(191, 230, 255, 0.05), transparent 70%);
 }
 /* El fondo de "Dónde estamos" se prolonga bajo el pie: se recorta al final de la página */
 body {
-  overflow-y: clip;
+  overflow-y: clip; position: relative;
   margin: 0; background: var(--noche); color: var(--blanco);
   font-family: var(--sans); font-size: clamp(17px, 0.3vw + 16px, 18px); line-height: 1.6;
   -webkit-font-smoothing: antialiased; overflow-x: clip;
